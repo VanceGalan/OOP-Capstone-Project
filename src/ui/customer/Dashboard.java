@@ -1,6 +1,7 @@
 package ui.customer;
 import com.formdev.flatlaf.FlatClientProperties;
 
+import util.Theme;
 import java.awt.*;
 import javax.swing.*;
 
@@ -20,36 +21,71 @@ public class Dashboard {
 
     public JPanel getMainPanel() {
         return mainPanel;
-
     }
     public Dashboard() {
-        Color indigo = new Color(0x4F46E5);
+
+        mainPanel.setBackground(Theme.BACKGROUND);
+        cardsPanel.setBackground(Theme.CARD);
+        bottomPanel.setBackground(Theme.CARD);
+//        bannerPanel.
+
         //--------------------------------------------------UI----------------------------------------------------
         //------------------------------- Banner
         bannerPanel.setBorder(BorderFactory.createEmptyBorder(30,30,30,30));
-        bannerPanel.setBackground(indigo);
+        bannerPanel.setBackground(Theme.PRIMARY);
         welcomeLabel.setText("Welcome back, Juan!");
-        welcomeLabel.setForeground(Color.WHITE);
-        welcomeLabel.setFont(welcomeLabel.getFont().deriveFont(Font.BOLD, 24f));
+        welcomeLabel.setFont(Theme.TITLE);
+        welcomeLabel.setForeground(Theme.TEXT);
         subtitleLabel.setText("Tonight's picks are ready — what are we watching?");
-        subtitleLabel.setForeground(Color.WHITE);
+        subtitleLabel.setFont(Theme.BODY);
+        subtitleLabel.setForeground(Theme.CARD);
         ticketsActiveButton.setText("Active buttons: ");
         ticketsActiveButton.putClientProperty("FlatLaf.style", "arc: 999; background: #FFFFFF; foreground: #4F46E5");
         avatarButton.setText("USER");
         avatarButton.putClientProperty("FlatLaf.style", "arc: 999; background: #FFFFFF; foreground: #4F46E5");
 
+        Theme.styleSecondaryButton(ticketsActiveButton);
         //------------------------------- Cards
         styleCard(browseButton, "Browse Movies", "Find your next movie");
+        Theme.styleSecondaryButton(browseButton);
         styleCard(bookingsButton, "My Bookings", "2 active tickets");
+        Theme.styleSecondaryButton(bookingsButton);
         styleCard(profileButton, "My Profile", "Details & preferences");
+        Theme.styleSecondaryButton(profileButton);
 
         // ------------------------------ Bottom
-        bottomPanel.setBorder(BorderFactory.createEmptyBorder(30,30,30,30));
+        Theme.stylePrimaryButton(logoutButton);
 
         //--------------------------------------------------UI----------------------------------------------------
 
-        browseButton.addActionListener(e-> {
 
+
+        browseButton.addActionListener(e -> {
+            JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(mainPanel);
+            if (frame == null) {
+                return;
+            }
+            frame.setTitle("Movie Ticket Booking System - Browse Movies");
+            frame.setContentPane(new BrowseMovies().getMainPanel());
+            frame.pack();
+            frame.setSize(900,600);
+            frame.setLocationRelativeTo(null);
+            frame.revalidate();
+            frame.repaint();
+        });
+
+        avatarButton.addActionListener(e-> {
+            JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(mainPanel);
+            if (frame == null) {
+                return;
+            }
+            frame.setTitle("Movie Ticket Booking System - Browse Movies");
+            frame.setContentPane(new MyProfile().getMyProfilePanelPanel());
+            frame.pack();
+            frame.setSize(900,600);
+            frame.setLocationRelativeTo(null);
+            frame.revalidate();
+            frame.repaint();
         });
 
 
@@ -61,10 +97,6 @@ public class Dashboard {
         button.setHorizontalAlignment(SwingConstants.LEFT);
         button.putClientProperty("FlatLaf.style", "arc: 20; background: #FFFFFF");
     }
-
-
-
-
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(()-> {

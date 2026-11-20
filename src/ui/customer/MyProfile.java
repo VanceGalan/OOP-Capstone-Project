@@ -1,5 +1,6 @@
 package ui.customer;
 import com.formdev.flatlaf.FlatClientProperties;
+import util.Theme;
 
 import java.awt.*;
 import javax.swing.*;
@@ -27,12 +28,30 @@ public class MyProfile {
     private JLabel changeEmailLabel;
     private JLabel newEmailLabel;
 
+    public JPanel getMyProfilePanelPanel() {
+        return myProfilePanel;
+    }
     public MyProfile() {
         Color indigo = new Color(0x4F46E5);
         profilePanel.setBackground(indigo);
 
-        saveProfileButton.setBackground(indigo);
-        saveEmailButton.setBackground(indigo);
+        editLabel.setFont(Theme.BODY);
+        firstNameLabel.setFont(Theme.BODY);
+
+        saveProfileButton.addActionListener(e-> {
+            JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(myProfilePanel);
+            if (frame == null) {
+                return;
+            }
+            frame.setTitle("Movie Ticket Booking System - Browse Movies");
+            frame.setContentPane(new Dashboard().getMainPanel());
+            frame.pack();
+            frame.setSize(900,600);
+            frame.setLocationRelativeTo(null);
+            frame.revalidate();
+            frame.repaint();
+        });
+
     }
 
 

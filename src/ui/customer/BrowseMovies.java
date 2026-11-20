@@ -10,26 +10,20 @@ public class BrowseMovies {
     private JButton romanceButton;
     private JTextField textField1;
     private JPanel mainPanel;
-    private JLabel movieTitle1Label;
     private JPanel moviePanel;
     private JPanel title_genrePanel;
-    private JLabel movieTitle2Label;
-    private JLabel genreLabel;
-    private JLabel mtrcbLabel;
-    private JLabel genre_timeDurationLabel;
     private JButton viewShowButton;
-    private JLabel showTime_DayLabel;
-    private JLabel availableShowTimeLabel;
 
+    public JPanel getMainPanel() {
+        return mainPanel;
+    }
     public BrowseMovies() {
         Color white = new Color(255, 255, 255);
         Color blue = new Color(137,207,240);
-        moviePanel.setBorder(BorderFactory.createEmptyBorder(20,20,20,20));
-        moviePanel.setBackground(white);
 
-        title_genrePanel.setBackground(blue);
 
-        viewShowButton.setBackground(blue);
+
+
 
     }
 
