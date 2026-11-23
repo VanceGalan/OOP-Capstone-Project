@@ -1,11 +1,14 @@
-import com.formdev.flatlaf.FlatLightLaf;
+import ui.admin.ApproveScreening;
+import ui.admin.EditUserDialog;
+import ui.admin.Refund;
 import ui.auth.Login;
+import util.Theme;
 
 import javax.swing.*;
 
 public class Main {
     public static void main(String[] args) {
-        FlatLightLaf.setup();
+        Theme.applyTheme();
 
         SwingUtilities.invokeLater(() -> {
             Login login = new Login();
@@ -13,7 +16,10 @@ public class Main {
             JFrame frame = new JFrame("Movie Ticket Booking System - Login");
             frame.setContentPane(login.getMainPanel());
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            frame.setSize(login.getMainPanel().getPreferredSize());
+            frame.pack();
+            //frame.setSize(720, 520);
+            //frame.setSize(640, 440);
+            //frame.setSize(login.getMainPanel().getPreferredSize());
             frame.setLocationRelativeTo(null);
             frame.setVisible(true);
         });
