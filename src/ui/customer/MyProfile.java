@@ -1,45 +1,60 @@
 package ui.customer;
-import com.formdev.flatlaf.FlatClientProperties;
-import util.Theme;
 
-import java.awt.*;
-import javax.swing.*;
+import util.Theme;
 
 import javax.swing.*;
 
 public class MyProfile {
-    private JPanel myProfilePanel;
-    private JPanel editProfilePanel;
-    private JPanel changeEmailPanel;
-    private JPanel changePasswordPanel;
+    private JPanel mainPanel;
+    private JLabel nameLbl;
+    private JLabel detailsLbl;
     private JPanel profilePanel;
-    private JTextField firstNameTextField;
-    private JTextField lastNameTextField;
-    private JTextField textField3;
-    private JTextField textField4;
-    private JButton saveProfileButton;
-    private JLabel editLabel;
-    private JLabel firstNameLabel;
-    private JLabel lastNameLabel;
-    private JLabel birthdateLabel;
-    private JLabel ageLabel;
-    private JTextField newEmailTextField;
-    private JButton saveEmailButton;
-    private JLabel changeEmailLabel;
-    private JLabel newEmailLabel;
+    private JTextField firstNameField;
+    private JTextField lastNameField;
+    private JTextField birthdateField;
+    private JTextField ageField;
+    private JButton saveProfileBtn;
+    private JLabel editProfileLbl;
+    private JPanel editProfilePanel;
+    private JLabel lastNameLbl;
+    private JLabel ageLbl;
+    private JLabel birthdateLbl;
+    private JLabel firstNameLbl;
+    private JPanel changeEmailPanel;
+    private JTextField textField5;
+    private JButton saveEmailBtn;
+    private JLabel changeLbl;
+    private JLabel newEmailLbl;
+    private JPanel changePassPanel;
+    private JPasswordField oldPassField;
+    private JPasswordField newPassField;
+    private JPasswordField confirmPassField;
+    private JButton savePassBtn;
+    private JLabel newPassLbl;
+    private JLabel confirmPassLbl;
+    private JLabel oldPassLbl;
+    private JButton backButton;
 
-    public JPanel getMyProfilePanelPanel() {
-        return myProfilePanel;
-    }
     public MyProfile() {
-        Color indigo = new Color(0x4F46E5);
-        profilePanel.setBackground(indigo);
+        profilePanel.setBackground(Theme.PRIMARY);
+        editProfilePanel.setBackground(Theme.CARD);
+        changeEmailPanel.setBackground(Theme.CARD);
+        changePassPanel.setBackground(Theme.CARD);
 
-        editLabel.setFont(Theme.BODY);
-        firstNameLabel.setFont(Theme.BODY);
+        Theme.stylePrimaryButton(saveProfileBtn);
+        Theme.stylePrimaryButton(saveEmailBtn);
+        Theme.stylePrimaryButton(savePassBtn);
 
-        saveProfileButton.addActionListener(e-> {
-            JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(myProfilePanel);
+        returnToDashboard(saveProfileBtn);
+        returnToDashboard(saveEmailBtn);
+        returnToDashboard(savePassBtn);
+        returnToDashboard(backButton);
+
+    }
+
+    public void returnToDashboard(JButton button) {
+        button.addActionListener(e-> {
+            JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(mainPanel);
             if (frame == null) {
                 return;
             }
@@ -51,16 +66,21 @@ public class MyProfile {
             frame.revalidate();
             frame.repaint();
         });
+    }
 
+    public JPanel getMainPanel() {
+        return mainPanel;
     }
 
 
     public static void main(String[] args) {
-        JFrame frame = new JFrame("My Profile");
-        frame.setContentPane(new MyProfile().myProfilePanel);
-        frame.setVisible(true);
-        frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-        frame.setSize(900,600);
-        frame.setLocationRelativeTo(null);
+        SwingUtilities.invokeLater(()-> {
+            JFrame frame = new JFrame("My Profile");
+            frame.setContentPane(new ui.customer.MyProfile().getMainPanel());
+            frame.setVisible(true);
+            frame.setSize(640,660);
+            frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
+            frame.setLocationRelativeTo(null);
+        });
     }
 }
