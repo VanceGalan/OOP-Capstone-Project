@@ -92,7 +92,7 @@ public class CardPaymentStrategy implements PaymentStrategy {
             count++;
         }
         if (errors.size() >= 3) {
-            sb.append("\nAnd find more errors highlighted below.");
+            sb.append("\nAnd find more errors highlighted above.");
         }
         return sb.toString();
     }
