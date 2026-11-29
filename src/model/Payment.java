@@ -17,11 +17,62 @@ public class Payment implements Payable {
 
     @Override
     public boolean processPay() {
-        return false;
+        if (amount <= 0 || method == null || method.isBlank()) {
+            this.status = "Failed";
+            return false;
+        }
+
+        this.status = "Paid";
+        return true;
     }
 
     @Override
     public boolean refundPay() {
-        return false;
+        if(!"Paid".equalsIgnoreCase(this.status)){
+            return false;
+        }
+
+        this.status = "Refunded";
+        return true;
+    }
+
+    public String getPaymentId() {
+        return paymentId;
+    }
+
+    public void setPaymentId(String paymentId) {
+        this.paymentId = paymentId;
+    }
+
+    public String getBookingId() {
+        return bookingId;
+    }
+
+    public void setBookingId(String bookingId) {
+        this.bookingId = bookingId;
+    }
+
+    public double getAmount() {
+        return amount;
+    }
+
+    public void setAmount(double amount) {
+        this.amount = amount;
+    }
+
+    public String getMethod() {
+        return method;
+    }
+
+    public void setMethod(String method) {
+        this.method = method;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
     }
 }
