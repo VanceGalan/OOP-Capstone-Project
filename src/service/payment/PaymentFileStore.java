@@ -4,6 +4,7 @@ import model.Booking;
 import model.Payment;
 import model.Seat;
 import model.Ticket;
+import service.SeatService;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -22,8 +23,17 @@ public class PaymentFileStore {
     private static final Path BOOKINGS_FILE = Paths.get("data", "bookings.txt");
     private static final Path PAYMENTS_FILE = Paths.get("data", "payments.txt");
     private static final Path TICKETS_FILE = Paths.get("data", "tickets.txt");
-    private static final Path SEATS_FILE = Paths.get("data", "seats.txt");
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+    private final SeatService seatService;
+
+    public PaymentFileStore() {
+        this(new SeatService());
+    }
+
+    public PaymentFileStore(SeatService seatService) {
+        this.seatService = seatService == null ? new SeatService() : seatService;
+    }
 
     public String nextBookingId() {
         return generateNextId(BOOKINGS_FILE, "BK-");
@@ -69,31 +79,7 @@ public class PaymentFileStore {
     }
 
     public void saveReservedSeats(List<Seat> seats) {
-        List<String> lines = new ArrayList<>(readLines(SEATS_FILE));
-        for (Seat seat : seats) {
-            String updated = String.join("|",
-                    safe(seat.getSeatId()),
-                    safe(seat.getScreeningId()),
-                    String.valueOf(seat.getRowLetter()),
-                    String.valueOf(seat.getSeatNumber()),
-                    String.valueOf(seat.isReserved())
-            );
-            boolean replaced = false;
-            for (int i = 0; i < lines.size(); i++) {
-                String[] parts = lines.get(i).split("\\|", -1);
-                if (parts.length >= 2
-                        && parts[0].equals(seat.getSeatId())
-                        && parts[1].equals(seat.getScreeningId())) {
-                    lines.set(i, updated);
-                    replaced = true;
-                    break;
-                }
-            }
-            if (!replaced) {
-                lines.add(updated);
-            }
-        }
-        writeLines(SEATS_FILE, lines);
+        seatService.reserveSeats(seats);
     }
 
     private String generateNextId(Path file, String prefix) {
