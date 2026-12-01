@@ -6,10 +6,10 @@ import javax.swing.*;
 import java.awt.*;
 import java.time.LocalDate;
 import java.time.Month;
-import java.time.Period;
 import java.time.YearMonth;
 import java.time.format.TextStyle;
 import java.util.Locale;
+import service.AuthService;
 
 public class Register {
     private JPanel mainPanel;
@@ -43,7 +43,7 @@ public class Register {
     private void applyStyles() {
         mainPanel.setBackground(Theme.BACKGROUND);
         cardPanel.setBackground(Theme.CARD);
-        cardPanel.putClientProperty("FlatLaf.style", "arc: 16; border: 1,1,1,1,#E2E8F0,1,16");
+        cardPanel.putClientProperty("FlatLaf.style", "arc: 16; border: 1,1,1,1," + cardBorderHex() + ",1,16");
 
         titleLabel.setFont(Theme.TITLE);
         titleLabel.setForeground(Theme.TEXT);
@@ -178,14 +178,15 @@ public class Register {
             return;
         }
 
-        errorLabel.setText(" ");
-        int age = Period.between(birthdate, LocalDate.now()).getYears();
-        // TODO: Connect AuthService.register(firstName, lastName, email, password, birthdate)
-        JOptionPane.showMessageDialog(
-                mainPanel,
-                "Account created for " + firstName + " " + lastName + " (Age: " + age + ").\nYou can now log in."
-        );
-        navigateToLogin();
+        try {
+            AuthService.register(firstName, lastName, email, password, birthdate);
+            errorLabel.setText(" ");
+            JOptionPane.showMessageDialog(mainPanel,"Account created for " + firstName + " " + lastName + "!\nYou can now log in.");
+            navigateToLogin();
+        } catch (IllegalArgumentException e) {
+            errorLabel.setText(e.getMessage());
+        }
+
     }
 
     private void navigateToLogin() {
@@ -199,6 +200,13 @@ public class Register {
         frame.setLocationRelativeTo(null);
         frame.revalidate();
         frame.repaint();
+    }
+
+    private String cardBorderHex() {
+        int r = (int) Math.round(Theme.CARD.getRed() * 0.78 + Theme.MUTED.getRed() * 0.22);
+        int g = (int) Math.round(Theme.CARD.getGreen() * 0.78 + Theme.MUTED.getGreen() * 0.22);
+        int b = (int) Math.round(Theme.CARD.getBlue() * 0.78 + Theme.MUTED.getBlue() * 0.22);
+        return String.format("#%02X%02X%02X", r, g, b);
     }
 
     public JPanel getMainPanel() {

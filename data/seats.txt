@@ -1,0 +1,2 @@
+SEAT-E5|SCR-001|E|5|true
+SEAT-E6|SCR-001|E|6|true

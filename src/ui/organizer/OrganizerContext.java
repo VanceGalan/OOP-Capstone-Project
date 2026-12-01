@@ -92,9 +92,9 @@ public class OrganizerContext {
     public static OrganizerContext createDemoContext() {
         MovieService movieService = new MovieService();
         ScreeningService screeningService = new ScreeningService();
-        String demoOrganizerId = "ORG-001";
+        String demoOrganizerId = "U-002";
         EventOrganizer demoOrganizer = new EventOrganizer(
-                demoOrganizerId, "Lance", "Organizer", "lance@example.com", "demo", "Active"
+                demoOrganizerId, "Lance", "Organizer", "organizer@cinema.com", "demo", "Active"
         );
 
         Movie dune = new Movie(
@@ -124,51 +124,61 @@ public class OrganizerContext {
                 "An archivist uncovers letters hidden inside a restored Intramuros theater.",
                 ""
         );
-        movieService.addMovie(dune);
-        movieService.addMovie(river);
-        movieService.addMovie(manila);
+        if (movieService.getMovieCount() == 0) {
+            movieService.addMovie(dune);
+            movieService.addMovie(river);
+            movieService.addMovie(manila);
+        }
 
-        LocalDate baseDate = LocalDate.now().plusDays(3);
-        screeningService.seedScreening(new Screening(
-                "SCR-001",
-                dune.getMovieId(),
-                LocalDateTime.of(baseDate, LocalTime.of(19, 0)),
-                "Hall 1",
-                320.00,
-                ScreeningService.STATUS_APPROVED,
-                demoOrganizerId,
-                null
-        ));
-        screeningService.seedScreening(new Screening(
-                "SCR-002",
-                dune.getMovieId(),
-                LocalDateTime.of(baseDate.plusDays(1), LocalTime.of(21, 30)),
-                "Hall 2",
-                350.00,
-                ScreeningService.STATUS_PENDING,
-                demoOrganizerId,
-                null
-        ));
-        screeningService.seedScreening(new Screening(
-                "SCR-003",
-                river.getMovieId(),
-                LocalDateTime.of(baseDate.plusDays(2), LocalTime.of(16, 30)),
-                "Hall 2",
-                280.00,
-                ScreeningService.STATUS_PENDING,
-                demoOrganizerId,
-                null
-        ));
-        screeningService.seedScreening(new Screening(
-                "SCR-004",
-                manila.getMovieId(),
-                LocalDateTime.of(baseDate.plusDays(2), LocalTime.of(19, 0)),
-                "Hall 3",
-                260.00,
-                ScreeningService.STATUS_REJECTED,
-                demoOrganizerId,
-                "Hall 3 has scheduled maintenance at 7:00 PM. Please move to Hall 1 or another time."
-        ));
+        if (screeningService.getAllScreenings().isEmpty()) {
+            LocalDate baseDate = LocalDate.now().plusDays(3);
+            if (movieService.movieExists(dune.getMovieId())) {
+                screeningService.seedScreening(new Screening(
+                        "SCR-001",
+                        dune.getMovieId(),
+                        LocalDateTime.of(baseDate, LocalTime.of(19, 0)),
+                        "Hall 1",
+                        320.00,
+                        ScreeningService.STATUS_APPROVED,
+                        demoOrganizerId,
+                        null
+                ));
+                screeningService.seedScreening(new Screening(
+                        "SCR-002",
+                        dune.getMovieId(),
+                        LocalDateTime.of(baseDate.plusDays(1), LocalTime.of(21, 30)),
+                        "Hall 2",
+                        350.00,
+                        ScreeningService.STATUS_PENDING,
+                        demoOrganizerId,
+                        null
+                ));
+            }
+            if (movieService.movieExists(river.getMovieId())) {
+                screeningService.seedScreening(new Screening(
+                        "SCR-003",
+                        river.getMovieId(),
+                        LocalDateTime.of(baseDate.plusDays(2), LocalTime.of(16, 30)),
+                        "Hall 2",
+                        280.00,
+                        ScreeningService.STATUS_PENDING,
+                        demoOrganizerId,
+                        null
+                ));
+            }
+            if (movieService.movieExists(manila.getMovieId())) {
+                screeningService.seedScreening(new Screening(
+                        "SCR-004",
+                        manila.getMovieId(),
+                        LocalDateTime.of(baseDate.plusDays(2), LocalTime.of(19, 0)),
+                        "Hall 3",
+                        260.00,
+                        ScreeningService.STATUS_REJECTED,
+                        demoOrganizerId,
+                        "Hall 3 has scheduled maintenance at 7:00 PM. Please move to Hall 1 or another time."
+                ));
+            }
+        }
 
         return new OrganizerContext(movieService, screeningService, demoOrganizerId, demoOrganizer, null);
     }

@@ -3,6 +3,9 @@ package ui.auth;
 import util.Theme;
 import javax.swing.*;
 import java.awt.*;
+import service.AuthService;
+import ui.DashboardFactory;
+import model.User;
 
 public class Login {
     private JPanel mainPanel;
@@ -20,7 +23,7 @@ public class Login {
     public Login() {
         mainPanel.setBackground(Theme.BACKGROUND);
         cardPanel.setBackground(Theme.CARD);
-        cardPanel.putClientProperty("FlatLaf.style", "arc: 16; border: 1,1,1,1,#E2E8F0,1,16");
+        cardPanel.putClientProperty("FlatLaf.style", "arc: 16; border: 1,1,1,1," + cardBorderHex() + ",1,16");
 
         titleLabel.setFont(Theme.TITLE);
         titleLabel.setForeground(Theme.TEXT);
@@ -56,13 +59,29 @@ public class Login {
             String email = emailField.getText().trim();
             String password = new String(passwordField.getPassword());
 
-            if (email.isEmpty() || password.isEmpty()){
-                errorLabel.setText("Please enter both email and password");
-            } else {
+            if (email.isEmpty() || password.isEmpty()) {
+                errorLabel.setText("Please enter both email and password.");
+                return;
+            }
+
+            try {
+                User user = AuthService.login(email, password);
                 errorLabel.setText(" ");
-                JOptionPane.showMessageDialog(mainPanel, "You are now logged in.");
+
+                JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(mainPanel);
+                if (frame != null) {
+                    frame.setTitle(DashboardFactory.getDashboardTitle(user));
+                    frame.setContentPane(DashboardFactory.createDashboard(user));
+                    frame.pack();
+                    frame.setLocationRelativeTo(null);
+                    frame.revalidate();
+                    frame.repaint();
+                }
+            } catch (IllegalArgumentException ex) {
+                errorLabel.setText(ex.getMessage());
             }
         });
+
 
         signupBtn.addActionListener(e -> {
             JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(mainPanel);
@@ -76,6 +95,13 @@ public class Login {
             frame.revalidate();
             frame.repaint();
         });
+    }
+
+    private String cardBorderHex() {
+        int r = (int) Math.round(Theme.CARD.getRed() * 0.78 + Theme.MUTED.getRed() * 0.22);
+        int g = (int) Math.round(Theme.CARD.getGreen() * 0.78 + Theme.MUTED.getGreen() * 0.22);
+        int b = (int) Math.round(Theme.CARD.getBlue() * 0.78 + Theme.MUTED.getBlue() * 0.22);
+        return String.format("#%02X%02X%02X", r, g, b);
     }
 
     public JPanel getMainPanel() {

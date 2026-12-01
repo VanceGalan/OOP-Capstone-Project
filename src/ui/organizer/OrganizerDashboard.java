@@ -39,7 +39,7 @@ public class OrganizerDashboard {
 
         greetingLbl.setFont(Theme.TITLE);
         greetingLbl.setForeground(Theme.CARD);
-        greetingLbl.setText("Hello, " + context.getOrganizerFirstName() + " \uD83C\uDFAC");
+        greetingLbl.setText("Hello, " + context.getOrganizerFirstName());
 
         subtitleLbl.setFont(Theme.BODY);
         subtitleLbl.setForeground(OrganizerThemeHelper.tint(Theme.PRIMARY, 0.80));
