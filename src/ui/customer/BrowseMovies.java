@@ -70,12 +70,6 @@ public class BrowseMovies {
         mainPanel.setLayout(new BorderLayout(0, 12));
         mainPanel.setBackground(Theme.BACKGROUND);
         mainPanel.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
-        // Top filter bar (NORTH)
-//        JPanel filterPanel = new JPanel(new BorderLayout(0, 8));
-//        filterPanel.setBackground(Theme.BACKGROUND);
-//
-//        JPanel topRow = new JPanel(new BorderLayout(8, 0));
-//        topRow.setBackground(Theme.BACKGROUND);
 
         Theme.styleSecondaryButton(backBtn);
         backBtn.setText(" ← Dashboard ");

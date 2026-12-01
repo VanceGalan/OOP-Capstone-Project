@@ -173,6 +173,7 @@ public class CustomerDashboard {
         bottomPanel.setBackground(Theme.CARD);
 
         // Banner
+        bannerPanel.putClientProperty("FlatLaf.style", "arc: 16; border: 1,1,1,1,#E2E8F0,1,16");
         bannerPanel.setBorder(BorderFactory.createEmptyBorder(30, 30, 30, 30));
         bannerPanel.setBackground(Theme.PRIMARY);
 
@@ -205,6 +206,7 @@ public class CustomerDashboard {
         MyBookings myBookings = new MyBookings(context);
         int tickets = myBookings.getTicketCount();
         styleCard(bookingsButton, "My Bookings", tickets + " active ticket/s");
+        ticketsActiveButton.setText(tickets + " active ticket/s");
         Theme.styleSecondaryButton(bookingsButton);
 
         styleCard(profileButton, "My Profile", "Details & preferences");
