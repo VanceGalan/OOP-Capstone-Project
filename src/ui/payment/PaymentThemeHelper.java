@@ -283,14 +283,45 @@ public final class PaymentThemeHelper {
         Color fill = tint(accent, 0.90);
         Color border = tint(accent, 0.55);
         Color ink = darken(accent, 0.75);
+        boolean success = !Theme.DANGER.equals(accent);
 
         banner.setOpaque(true);
         banner.setBackground(fill);
         banner.putClientProperty("FlatLaf.style", "arc: 12; border: 1,1,1,1," + toHex(border) + ",1,12");
         titleLabel.setFont(Theme.BODY.deriveFont(Font.BOLD));
         titleLabel.setForeground(ink);
+        titleLabel.setIcon(createBannerIcon(success, accent));
+        titleLabel.setIconTextGap(8);
         subtitleLabel.setFont(Theme.SMALL);
         subtitleLabel.setForeground(ink);
+    }
+
+    public static ImageIcon createBannerIcon(boolean success, Color accent) {
+        int size = 16;
+        BufferedImage img = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2d = img.createGraphics();
+        g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2d.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
+
+        g2d.setColor(accent);
+        g2d.fill(new Arc2D.Double(1.0, 1.0, 14.0, 14.0, 0.0, 360.0, Arc2D.PIE));
+
+        g2d.setColor(Theme.CARD);
+        g2d.setStroke(new BasicStroke(1.8f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        Path2D symbol = new Path2D.Double();
+        if (success) {
+            symbol.moveTo(4.8, 8.2);
+            symbol.lineTo(7.0, 10.5);
+            symbol.lineTo(11.4, 5.6);
+        } else {
+            symbol.moveTo(5.5, 5.5);
+            symbol.lineTo(10.5, 10.5);
+            symbol.moveTo(10.5, 5.5);
+            symbol.lineTo(5.5, 10.5);
+        }
+        g2d.draw(symbol);
+        g2d.dispose();
+        return new ImageIcon(img);
     }
 
     public static void stylePerforationDivider(JPanel panel) {

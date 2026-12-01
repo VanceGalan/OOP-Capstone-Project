@@ -93,7 +93,7 @@ public class TicketScreen {
 
         if (showInitialBanner) {
             SwingUtilities.invokeLater(() -> showTemporaryBanner(
-                    "✓ Payment Successful",
+                    "Payment Successful",
                     "Your ticket is ready",
                     Theme.SUCCESS
             ));
@@ -217,8 +217,8 @@ public class TicketScreen {
             ticket.saveTicketToFile();
             PaymentThemeHelper.exportComponentAsPng(ticketCardPanel, pngFile);
             showTemporaryBanner(
-                    "✓ Ticket Saved",
-                    "Saved " + safeId + ".txt & .png in data/saved_tickets",
+                    "Ticket Saved",
+                    "",
                     Theme.SUCCESS
             );
         } catch (RuntimeException ex) {
