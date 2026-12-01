@@ -139,6 +139,11 @@ public class MyProfile {
     private JLabel oldPassLbl;
     private JButton backButton;
     private JPanel mainPanel;
+    private JLabel updatedBdayLbl;
+    private JLabel updatedAgeLbl;
+    private JButton editProfileBtn;
+    private JButton editEmailBtn;
+    private JButton editPassBtn;
 
     private final CustomerContext context;
 
@@ -165,14 +170,40 @@ public class MyProfile {
         nameLbl.setForeground(Color.WHITE);
         detailsLbl.setFont(Theme.HEADING);
         detailsLbl.setForeground(Color.WHITE);
+        updatedAgeLbl.setFont(Theme.HEADING);
+        updatedAgeLbl.setForeground(Color.WHITE);
+        updatedBdayLbl.setFont(Theme.HEADING);
+        updatedBdayLbl.setForeground(Color.WHITE);
         editProfilePanel.setBackground(Theme.CARD);
         changeEmailPanel.setBackground(Theme.CARD);
         changePassPanel.setBackground(Theme.CARD);
         backButton.setText("← Dashboard");
 
+        editProfileBtn.setText("Edit Profile");
+        editEmailBtn.setText("Edit Email");
+        editPassBtn.setText("Edit Password");
+
+        stylePillButton(editProfileBtn);
+        stylePillButton(editEmailBtn);
+        stylePillButton(editPassBtn);
+
         stylePillButton(saveProfileBtn);
         stylePillButton(saveEmailBtn);
         stylePillButton(savePassBtn);
+
+        setPanelEnabled(editProfilePanel, false);
+        setPanelEnabled(changeEmailPanel, false);
+        setPanelEnabled(changePassPanel, false);
+    }
+
+    private void setPanelEnabled(Container container, boolean enabled) {
+        container.setEnabled(enabled);
+        for (Component comp : container.getComponents()) {
+            comp.setEnabled(enabled);
+            if (comp instanceof Container childContainer) {
+                setPanelEnabled(childContainer, enabled);
+            }
+        }
     }
 
     private void stylePillButton(JButton button) {
@@ -184,11 +215,25 @@ public class MyProfile {
         if (context != null && context.getCustomerName() != null) {
             nameLbl.setText(context.getCustomerName());
             detailsLbl.setText("Customer ID: " + context.getCustomerId());
+            updatedBdayLbl.setText("Birthdate: " + birthdateField.getText());
+            updatedAgeLbl.setText("Age: " + updatedAgeLbl.getText());
         }
     }
 
     private void bindEvents() {
         backButton.addActionListener(e -> returnToDashboard());
+
+        editProfileBtn.addActionListener(e-> {
+            setPanelEnabled(editProfilePanel, true);
+        });
+
+        editEmailBtn.addActionListener(e-> {
+            setPanelEnabled(changeEmailPanel, true);
+        });
+
+        editPassBtn.addActionListener(e-> {
+            setPanelEnabled(changePassPanel, true);
+        });
 
         saveProfileBtn.addActionListener(e -> {
             String firstName = firstNameField.getText().trim();
@@ -196,6 +241,7 @@ public class MyProfile {
             String birthdate = birthdateField.getText().trim();
             String ageText = ageField.getText().trim();
 
+//            birthdateCombo.addItem("");
             if (firstName.isEmpty() || lastName.isEmpty()) {
                 showError("First name and last name are required.");
                 return;
@@ -215,7 +261,9 @@ public class MyProfile {
             }
 
             nameLbl.setText(firstName + " " + lastName);
-            detailsLbl.setText("Birthdate: " + (birthdate.isEmpty() ? "N/A" : birthdate));
+            updatedBdayLbl.setText("Birthdate: " + (birthdate.isEmpty() ? "N/A" : birthdate));
+            updatedAgeLbl.setText("Age: " + (ageText.isEmpty() ? "N/A" : ageText));
+            setPanelEnabled(editProfilePanel, false);
             JOptionPane.showMessageDialog(mainPanel, "Profile updated.", "Success", JOptionPane.INFORMATION_MESSAGE);
         });
 
@@ -227,6 +275,7 @@ public class MyProfile {
             }
 
             newEmailField.setText("");
+            setPanelEnabled(changeEmailPanel, false);
             JOptionPane.showMessageDialog(mainPanel, "Email updated to " + email + ".", "Success", JOptionPane.INFORMATION_MESSAGE);
         });
 
@@ -246,6 +295,7 @@ public class MyProfile {
             }
 
             clearPasswordFields();
+            setPanelEnabled(changePassPanel, false);
             JOptionPane.showMessageDialog(mainPanel, "Password updated.", "Success", JOptionPane.INFORMATION_MESSAGE);
         });
     }

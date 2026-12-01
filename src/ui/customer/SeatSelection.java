@@ -152,6 +152,7 @@ public class SeatSelection {
                 seatsGrid.add(seatBtn);
             }
         }
+
         seatsGrid.revalidate();
         seatsGrid.repaint();
     }
