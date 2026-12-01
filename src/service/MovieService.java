@@ -11,6 +11,18 @@ import java.util.Objects;
  */
 public class MovieService {
     private final List<Movie> movies = new ArrayList<>();
+    private final MovieFileStore fileStore;
+
+    public MovieService() {
+        this(new MovieFileStore());
+    }
+
+    public MovieService(MovieFileStore fileStore) {
+        this.fileStore = fileStore;
+        if (this.fileStore != null) {
+            movies.addAll(this.fileStore.loadMovies());
+        }
+    }
 
     public String generateNextMovieId() {
         int nextNumber = 1;
@@ -26,6 +38,7 @@ public class MovieService {
             throw new IllegalArgumentException("Movie ID already exists.");
         }
         movies.add(movie);
+        persist();
     }
 
     public List<Movie> getAllMovies() {
@@ -72,6 +85,7 @@ public class MovieService {
         for (int i = 0; i < movies.size(); i++) {
             if (Objects.equals(movies.get(i).getMovieId(), updatedMovie.getMovieId())) {
                 movies.set(i, updatedMovie);
+                persist();
                 return;
             }
         }
@@ -82,7 +96,11 @@ public class MovieService {
         if (isBlank(movieId)) {
             return false;
         }
-        return movies.removeIf(movie -> Objects.equals(movie.getMovieId(), movieId));
+        boolean removed = movies.removeIf(movie -> Objects.equals(movie.getMovieId(), movieId));
+        if (removed) {
+            persist();
+        }
+        return removed;
     }
 
     public boolean movieExists(String movieId) {
@@ -127,5 +145,11 @@ public class MovieService {
 
     private boolean containsIgnoreCase(String field, String normalizedQuery) {
         return field != null && field.toLowerCase(Locale.ENGLISH).contains(normalizedQuery);
+    }
+
+    private void persist() {
+        if (fileStore != null) {
+            fileStore.saveMovies(movies);
+        }
     }
 }

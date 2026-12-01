@@ -124,9 +124,11 @@ public class OrganizerContext {
                 "An archivist uncovers letters hidden inside a restored Intramuros theater.",
                 ""
         );
-        movieService.addMovie(dune);
-        movieService.addMovie(river);
-        movieService.addMovie(manila);
+        if (movieService.getMovieCount() == 0) {
+            movieService.addMovie(dune);
+            movieService.addMovie(river);
+            movieService.addMovie(manila);
+        }
 
         LocalDate baseDate = LocalDate.now().plusDays(3);
         screeningService.seedScreening(new Screening(
