@@ -139,6 +139,8 @@ public class MyProfile {
     private JLabel oldPassLbl;
     private JButton backButton;
     private JPanel mainPanel;
+    private JLabel updatedBdayLbl;
+    private JLabel updatedAgeLbl;
 
     private final CustomerContext context;
 
@@ -216,7 +218,8 @@ public class MyProfile {
             }
 
             nameLbl.setText(firstName + " " + lastName);
-            detailsLbl.setText("Birthdate: " + (birthdate.isEmpty() ? "N/A" : birthdate));
+            updatedBdayLbl.setText("Birthdate: " + (birthdate.isEmpty() ? "N/A" : birthdate));
+            updatedAgeLbl.setText("Age: " + (ageText.isEmpty() ? "N/A" : ageText));
             JOptionPane.showMessageDialog(mainPanel, "Profile updated.", "Success", JOptionPane.INFORMATION_MESSAGE);
         });
 
