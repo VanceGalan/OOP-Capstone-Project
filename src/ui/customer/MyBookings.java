@@ -143,6 +143,21 @@ public class MyBookings {
         listPanel.repaint();
     }
 
+    public int getTicketCount() {
+        if (context == null || context.getBookings() == null) {
+            return 0;
+        }
+
+        int totalTickets = 0;
+        for (CustomerContext.BookingItem booking : context.getBookings()) {
+            if (booking != null && booking.seats() != null
+                    && "Confirmed".equalsIgnoreCase(booking.status())) {
+                totalTickets += booking.seats().size();
+            }
+        }
+        return totalTickets;
+    }
+
     private void navigate(JPanel panel, String title, int width, int height) {
         JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(mainPanel);
         if (frame == null) {
