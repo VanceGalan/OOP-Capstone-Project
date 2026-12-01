@@ -13,7 +13,6 @@ import ui.customer.CustomerContext;
 import ui.customer.CustomerDashboard;
 import ui.organizer.OrganizerContext;
 import ui.organizer.OrganizerDashboard;
-import util.Theme;
 import javax.swing.*;
 import java.awt.*;
 
