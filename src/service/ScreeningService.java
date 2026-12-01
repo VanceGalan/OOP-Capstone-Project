@@ -21,6 +21,18 @@ public class ScreeningService {
             Comparator.comparing(Screening::getShowDateTime, Comparator.nullsLast(Comparator.naturalOrder()));
 
     private final List<Screening> screenings = new ArrayList<>();
+    private final ScreeningFileStore fileStore;
+
+    public ScreeningService() {
+        this(new ScreeningFileStore());
+    }
+
+    public ScreeningService(ScreeningFileStore fileStore) {
+        this.fileStore = fileStore;
+        if (this.fileStore != null) {
+            screenings.addAll(this.fileStore.loadScreenings());
+        }
+    }
 
     public String generateNextScreeningId() {
         int nextNumber = 1;
@@ -38,6 +50,7 @@ public class ScreeningService {
         screening.setStatus(STATUS_PENDING);
         screening.setRejectionReason(null);
         screenings.add(screening);
+        persist();
     }
 
     /**
@@ -52,6 +65,7 @@ public class ScreeningService {
             throw new IllegalArgumentException("Screening ID already exists.");
         }
         screenings.add(screening);
+        persist();
     }
 
     public List<Screening> getAllScreenings() {
@@ -211,13 +225,18 @@ public class ScreeningService {
         updatedScreening.setStatus(STATUS_PENDING);
         updatedScreening.setRejectionReason(null);
         screenings.set(existingIndex, updatedScreening);
+        persist();
     }
 
     public boolean deleteScreening(String screeningId) {
         if (isBlank(screeningId)) {
             return false;
         }
-        return screenings.removeIf(screening -> Objects.equals(screening.getScreeningId(), screeningId));
+        boolean removed = screenings.removeIf(screening -> Objects.equals(screening.getScreeningId(), screeningId));
+        if (removed) {
+            persist();
+        }
+        return removed;
     }
 
     public int deleteScreeningsByMovie(String movieId) {
@@ -226,7 +245,11 @@ public class ScreeningService {
         }
         int before = screenings.size();
         screenings.removeIf(screening -> Objects.equals(screening.getMovieId(), movieId));
-        return before - screenings.size();
+        int removed = before - screenings.size();
+        if (removed > 0) {
+            persist();
+        }
+        return removed;
     }
 
     public boolean approveScreening(String screeningId) {
@@ -236,6 +259,7 @@ public class ScreeningService {
         }
         screening.setStatus(STATUS_APPROVED);
         screening.setRejectionReason(null);
+        persist();
         return true;
     }
 
@@ -246,6 +270,7 @@ public class ScreeningService {
         }
         screening.setStatus(STATUS_REJECTED);
         screening.setRejectionReason(isBlank(reason) ? "No reason provided." : reason.trim());
+        persist();
         return true;
     }
 
@@ -307,5 +332,11 @@ public class ScreeningService {
 
     private boolean isBlank(String value) {
         return value == null || value.trim().isEmpty();
+    }
+
+    private void persist() {
+        if (fileStore != null) {
+            fileStore.saveScreenings(screenings);
+        }
     }
 }
