@@ -279,6 +279,123 @@ public final class PaymentThemeHelper {
         return new ImageIcon(img);
     }
 
+    public static void styleStatusBanner(JPanel banner, JLabel titleLabel, JLabel subtitleLabel, Color accent) {
+        Color fill = tint(accent, 0.90);
+        Color border = tint(accent, 0.55);
+        Color ink = darken(accent, 0.75);
+
+        banner.setOpaque(true);
+        banner.setBackground(fill);
+        banner.putClientProperty("FlatLaf.style", "arc: 12; border: 1,1,1,1," + toHex(border) + ",1,12");
+        titleLabel.setFont(Theme.BODY.deriveFont(Font.BOLD));
+        titleLabel.setForeground(ink);
+        subtitleLabel.setFont(Theme.SMALL);
+        subtitleLabel.setForeground(ink);
+    }
+
+    public static void stylePerforationDivider(JPanel panel) {
+        panel.setOpaque(false);
+        panel.setUI(new BasicPanelUI() {
+            @Override
+            public void paint(Graphics g, JComponent c) {
+                int w = c.getWidth();
+                int h = c.getHeight();
+                if (w <= 0 || h <= 0) {
+                    return;
+                }
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(borderColor());
+                Stroke dashed = new BasicStroke(1.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 0f,
+                        new float[]{6f, 6f},
+                        0f
+                );
+                g2.setStroke(dashed);
+                int y = h / 2;
+                g2.drawLine(0, y, w, y);
+                g2.dispose();
+            }
+        });
+    }
+
+    public static void styleBarcodePanel(JPanel panel, String payload) {
+        long seed = payload == null ? 97L : payload.hashCode() * 31L + payload.length();
+        Random rng = new Random(seed);
+        int barCount = 45;
+        int[] units = new int[barCount * 2 - 1];
+        units[0] = 2;
+        units[1] = 1;
+        units[2] = 1;
+        units[3] = 2;
+        units[units.length - 4] = 2;
+        units[units.length - 3] = 1;
+        units[units.length - 2] = 1;
+        units[units.length - 1] = 2;
+        for (int i = 4; i < units.length - 4; i++) {
+            boolean isBar = (i % 2 == 0);
+            units[i] = isBar ? (rng.nextInt(4) + 1) : (rng.nextInt(2) + 1);
+        }
+        int totalUnits = 0;
+        for (int unit : units) {
+            totalUnits += unit;
+        }
+        final int sumUnits = totalUnits;
+        panel.setOpaque(false);
+        panel.setUI(new BasicPanelUI() {
+            @Override
+            public void paint(Graphics g, JComponent c) {
+                int w = c.getWidth();
+                int h = c.getHeight();
+                if (w <= 0 || h <= 0) {
+                    return;
+                }
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setColor(Theme.TEXT);
+                int cursor = 0;
+                for (int i = 0; i < units.length; i++) {
+                    int xStart = (int) Math.round((double) cursor * w / sumUnits);
+                    cursor += units[i];
+                    int xEnd = (int) Math.round((double) cursor * w / sumUnits);
+                    if (i % 2 == 0) {
+                        g2.fillRect(xStart, 0, Math.max(1, xEnd - xStart), h);
+                    }
+                }
+                g2.dispose();
+            }
+        });
+        panel.repaint();
+    }
+
+    public static void exportComponentAsPng(JComponent component, File outputFile) {
+        int w = component.getWidth();
+        int h = component.getHeight();
+        if (w <= 0 || h <= 0) {
+            Dimension pref = component.getPreferredSize();
+            w = Math.max(1, pref.width);
+            h = Math.max(1, pref.height);
+            component.setSize(w, h);
+            component.doLayout();
+        }
+        int pad = 12;
+        BufferedImage image = new BufferedImage(w + pad * 2, h + pad * 2, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2 = image.createGraphics();
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2.setColor(Theme.BACKGROUND);
+        g2.fillRect(0, 0, image.getWidth(), image.getHeight());
+        g2.translate(pad, pad);
+        component.printAll(g2);
+        g2.dispose();
+        File parent = outputFile.getParentFile();
+        if (parent != null && !parent.exists()) {
+            parent.mkdirs();
+        }
+        try {
+            ImageIO.write(image, "png", outputFile);
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to export ticket image: " + outputFile, e);
+        }
+    }
+
     public static String formatPeso(double amount) {
         return String.format(Locale.US, "₱%,.2f", amount);
     }
