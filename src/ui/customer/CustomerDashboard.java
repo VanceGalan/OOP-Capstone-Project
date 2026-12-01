@@ -202,7 +202,9 @@ public class CustomerDashboard {
         styleCard(browseButton, "Browse Movies", "Find your next movie");
         Theme.styleSecondaryButton(browseButton);
 
-        styleCard(bookingsButton, "My Bookings", "Kuhaon pila ka tickets");
+        MyBookings myBookings = new MyBookings(context);
+        int tickets = myBookings.getTicketCount();
+        styleCard(bookingsButton, "My Bookings", tickets + " active ticket/s");
         Theme.styleSecondaryButton(bookingsButton);
 
         styleCard(profileButton, "My Profile", "Details & preferences");

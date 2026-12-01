@@ -59,8 +59,6 @@ public class MyBookings {
         mainPanel.add(scrollPane, BorderLayout.CENTER);
     }
 
-
-
     private void renderBookings() {
         listPanel.removeAll();
         List<CustomerContext.BookingItem> items = (context != null && context.getBookings() != null)
@@ -143,6 +141,21 @@ public class MyBookings {
         }
         listPanel.revalidate();
         listPanel.repaint();
+    }
+
+    public int getTicketCount() {
+        if (context == null || context.getBookings() == null) {
+            return 0;
+        }
+
+        int totalTickets = 0;
+        for (CustomerContext.BookingItem booking : context.getBookings()) {
+            if (booking != null && booking.seats() != null
+                    && "Confirmed".equalsIgnoreCase(booking.status())) {
+                totalTickets += booking.seats().size();
+            }
+        }
+        return totalTickets;
     }
 
     private void navigate(JPanel panel, String title, int width, int height) {
