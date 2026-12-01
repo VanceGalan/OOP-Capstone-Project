@@ -9,9 +9,10 @@ import service.MovieService;
 import service.ScreeningService;
 import ui.admin.AdminDashboard;
 import ui.auth.Login;
+import ui.customer.CustomerContext;
+import ui.customer.CustomerDashboard;
 import ui.organizer.OrganizerContext;
 import ui.organizer.OrganizerDashboard;
-import util.Theme;
 import javax.swing.*;
 import java.awt.*;
 
@@ -33,8 +34,19 @@ public class DashboardFactory {
                     organizer.getUserId(), organizer, DashboardFactory::logoutToLogin);
             return new OrganizerDashboard(c).getMainPanel();
         } else if (user instanceof Customer customer){
-            //replace it with new CustomerDashboard later
-            return CustomerPlaceholder(customer);
+           CustomerContext cc = new CustomerContext(MOVIE_SERVICE, SCREENING_SERVICE,
+                   customer.getUserId(), customer.getFullName(), DashboardFactory::logoutToLogin);
+
+           if (customer.getEmail() != null){
+               cc.setEmail(customer.getEmail());
+           }
+           if (customer.getBirthdate() != null) {
+               cc.setBirthdate(customer.getBirthdate());
+           }
+
+           JPanel panel = new CustomerDashboard(cc).getMainPanel();
+           panel.setPreferredSize(new Dimension(900, 600));
+           return panel;
         }
         throw new IllegalArgumentException("User role not found.");
     }
@@ -48,31 +60,6 @@ public class DashboardFactory {
             return "Movie Ticket Booking System - Customer Dashboard";
         }
         return "Movie Ticket Booking System";
-    }
-
-    private static JPanel CustomerPlaceholder(Customer customer) {
-        JPanel panel = new JPanel(new GridBagLayout());
-        panel.setBackground(Theme.BACKGROUND);
-        panel.setPreferredSize(new Dimension(520, 320));
-        JPanel card = Theme.cardPanel();
-        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
-        card.setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));
-        JLabel title = new JLabel("Welcome, " + customer.getFullName() + "!");
-        title.setFont(Theme.TITLE);
-        title.setForeground(Theme.TEXT);
-        JLabel subtitle = new JLabel("Implement later.");
-        subtitle.setFont(Theme.BODY);
-        subtitle.setForeground(Theme.MUTED);
-        JButton logoutBtn = new JButton("Logout");
-        Theme.styleSecondaryButton(logoutBtn);
-        logoutBtn.addActionListener(e -> logoutToLogin());
-        card.add(title);
-        card.add(Box.createVerticalStrut(6));
-        card.add(subtitle);
-        card.add(Box.createVerticalStrut(18));
-        card.add(logoutBtn);
-        panel.add(card);
-        return panel;
     }
 
     private static void logoutToLogin(){

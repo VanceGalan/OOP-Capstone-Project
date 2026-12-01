@@ -383,21 +383,22 @@ public class PaymentScreen {
             if (onCheckoutSuccess != null) {
                 onCheckoutSuccess.accept(result);
             } else {
-                JOptionPane.showMessageDialog(
-                        mainPanel,
-                        "Payment successful!\n\n"
-                                + "Booking ID: " + result.booking().getBookingId() + "\n"
-                                + "Payment ID: " + result.payment().getPaymentId() + "\n"
-                                + "Ticket ID: " + result.ticket().getTicketId() + "\n"
-                                + "Method: " + result.payment().getMethod() + "\n"
-                                + "Total Paid: " + PaymentThemeHelper.formatPeso(result.payment().getAmount()) + "\n"
-                                + "QR Code: " + result.ticket().getQrCode(),
-                        "Payment Confirmed",
-                        JOptionPane.INFORMATION_MESSAGE
-                );
+                openTicketScreen(result);
             }
         } catch (RuntimeException ex) {
             errorLabel.setText(ex.getMessage());
+        }
+    }
+
+    private void openTicketScreen(CheckoutResult result){
+        JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(mainPanel);
+        if (frame != null){
+            frame.setTitle("Movie Ticket Booking System - Ticket");
+            frame.setContentPane(new TicketScreen(result).getMainPanel());
+            frame.pack();
+            frame.setLocationRelativeTo(null);
+            frame.revalidate();
+            frame.repaint();
         }
     }
 

@@ -1,6 +1,13 @@
 package model;
 
 import java.util.Date;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 
 public class Ticket {
     private String ticketId;
@@ -31,7 +38,24 @@ public class Ticket {
     }
 
     public void saveTicketToFile() {
+        String safeId = (ticketId == null || ticketId.isBlank()) ? "TICKET" : ticketId.replaceAll("[^a-zA-Z0-9_-]", "_");
+        Path dir = Paths.get("data", "saved_tickets");
+        Path file = dir.resolve(safeId + ".txt");
+        String formattedDate = issuedAt == null ? "" : issuedAt.toInstant().atZone(ZoneId.systemDefault())
+                .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+        String line = String.join("|", sanitizePipe(ticketId), sanitizePipe(bookingId),
+                sanitizePipe(qrCode), sanitizePipe(cinemaHall), formattedDate);
 
+        try {
+            Files.createDirectories(dir);
+            Files.writeString(file, line + System.lineSeparator(), StandardCharsets.UTF_8);
+        } catch (IOException e){
+            throw new RuntimeException("Failed to save ticket: " + file, e);
+        }
+    }
+
+    private String sanitizePipe(String value) {
+        return value == null ? "" : value.replace("|", "");
     }
 
     public String getTicketId() {
