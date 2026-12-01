@@ -59,6 +59,8 @@ public class MyBookings {
         mainPanel.add(scrollPane, BorderLayout.CENTER);
     }
 
+
+
     private void renderBookings() {
         listPanel.removeAll();
         List<CustomerContext.BookingItem> items = (context != null && context.getBookings() != null)

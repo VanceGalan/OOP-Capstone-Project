@@ -135,6 +135,7 @@ package ui.customer;
 import util.Theme;
 
 import javax.swing.*;
+import java.awt.*;
 
 public class CustomerDashboard {
     private static final int WINDOW_WIDTH = 900;
@@ -186,8 +187,12 @@ public class CustomerDashboard {
         subtitleLabel.setFont(Theme.BODY);
         subtitleLabel.setForeground(Theme.CARD);
 
-        avatarButton.setText("USER");
         avatarButton.putClientProperty("FlatLaf.style", "arc: 999; background: #FFFFFF; foreground: #4F46E5");
+//        avatarButton.putClientProperty("FlatLaf.style", "arc: 999");
+        avatarButton.setPreferredSize(new Dimension(44, 44));
+        avatarButton.setMinimumSize(new Dimension(44, 44));
+        avatarButton.setMaximumSize(new Dimension(44, 44));
+        avatarButton.setText("Initials");
         Theme.styleSecondaryButton(avatarButton);
 
         ticketsActiveButton.setText("Active tickets");

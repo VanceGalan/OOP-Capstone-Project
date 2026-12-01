@@ -196,6 +196,7 @@ public class MyProfile {
             String birthdate = birthdateField.getText().trim();
             String ageText = ageField.getText().trim();
 
+//            birthdateCombo.addItem("");
             if (firstName.isEmpty() || lastName.isEmpty()) {
                 showError("First name and last name are required.");
                 return;
