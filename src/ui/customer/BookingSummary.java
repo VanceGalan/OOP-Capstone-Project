@@ -1,18 +1,39 @@
 package ui.customer;
 
+import model.Customer;
+import model.Movie;
+import model.Screening;
+import model.Seat;
+import model.User;
+import service.AuthService;
+import service.SeatService;
+import service.payment.CheckoutRequest;
+import service.payment.CheckoutResult;
+import ui.payment.PaymentScreen;
+import ui.payment.TicketScreen;
 import util.Theme;
 
 import javax.swing.*;
 import java.awt.*;
+import java.time.LocalDateTime;
 import java.util.List;
-import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-public class BookingSummary{
+public class BookingSummary {
+    private static final Pattern DURATION_PATTERN = Pattern.compile("(\\d+)\\s*min");
+
     private final JPanel mainPanel = new JPanel(new BorderLayout(0, 12));
     private final CustomerContext context;
+    private final SeatService seatService;
 
     public BookingSummary(CustomerContext context) {
+        this(context, new SeatService());
+    }
+
+    public BookingSummary(CustomerContext context, SeatService seatService) {
         this.context = context;
+        this.seatService = seatService == null ? new SeatService() : seatService;
         Theme.applyTheme();
         buildUi();
     }
@@ -25,18 +46,31 @@ public class BookingSummary{
         mainPanel.setBackground(Theme.BACKGROUND);
         mainPanel.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
 
-        CustomerContext.MovieItem movie = (context != null) ? context.getSelectedMovie() : null;
-        CustomerContext.ScreeningItem screening = (context != null) ? context.getSelectedScreening() : null;
-        List<String> seats = (context != null) ? context.getSelectedSeats() : List.of();
+        CustomerContext.MovieItem movie = context != null ? context.getSelectedMovie() : null;
+        CustomerContext.ScreeningItem screening =
+                context != null ? context.getSelectedScreening() : null;
+        List<String> seats = context != null ? context.getSelectedSeats() : List.of();
 
-        String title = (movie != null) ? movie.title() : "Dune: Part Two";
-        String accent = (movie != null) ? movie.accentHex() : "#1E3A8A";
-        String screeningText = (screening != null)
-                ? screening.displayDateTime() + " | " + screening.cinemaHall() + " (" + screening.screeningId() + ")"
-                : "Sat, Nov 14, 2026 • 7:00 PM | Cinema 1";
-        double pricePerSeat = (screening != null) ? screening.price() : 250.00;
-        double total = seats.size() * pricePerSeat;
+        String title = movie != null ? movie.title() : "Dune: Part Two";
+        String accent = movie != null ? movie.accentHex() : "#1E3A8A";
+        String screeningText = formatScreeningText(screening);
+        double pricePerSeat = screening != null ? screening.price() : 250.00;
+        double subtotal = seats.size() * pricePerSeat;
 
+        JPanel card = buildSummaryCard(title, accent, screeningText, seats, subtotal);
+        JPanel actions = buildActionBar(movie, screening, seats, screeningText);
+
+        mainPanel.add(card, BorderLayout.CENTER);
+        mainPanel.add(actions, BorderLayout.SOUTH);
+    }
+
+    private JPanel buildSummaryCard(
+            String title,
+            String accent,
+            String screeningText,
+            List<String> seats,
+            double subtotal
+    ) {
         JPanel card = new JPanel(new BorderLayout(14, 0));
         card.setBackground(Theme.CARD);
         card.setBorder(BorderFactory.createCompoundBorder(
@@ -62,11 +96,12 @@ public class BookingSummary{
         JLabel screeningLbl = new JLabel(screeningText);
         screeningLbl.setFont(new Font("SansSerif", Font.BOLD, 12));
 
-        JLabel seatsLbl = new JLabel("Seats: " + (seats.isEmpty() ? "None" : String.join(", ", seats)));
+        String seatsText = seats.isEmpty() ? "None" : String.join(", ", seats);
+        JLabel seatsLbl = new JLabel("Seats: " + seatsText);
         seatsLbl.setFont(new Font("SansSerif", Font.PLAIN, 13));
         seatsLbl.setForeground(new Color(0x43, 0x38, 0xCA));
 
-        JLabel totalLbl = new JLabel(String.format("Total: ₱%.2f", total));
+        JLabel totalLbl = new JLabel(String.format("Subtotal: ₱%.2f", subtotal));
         totalLbl.setFont(new Font("SansSerif", Font.BOLD, 20));
 
         details.add(movieLbl);
@@ -79,55 +114,255 @@ public class BookingSummary{
 
         card.add(thumb, BorderLayout.WEST);
         card.add(details, BorderLayout.CENTER);
+        return card;
+    }
 
+    private JPanel buildActionBar(
+            CustomerContext.MovieItem movieItem,
+            CustomerContext.ScreeningItem screeningItem,
+            List<String> seats,
+            String screeningText
+    ) {
         JPanel actions = new JPanel(new GridLayout(1, 2, 10, 0));
         actions.setBackground(Theme.BACKGROUND);
 
         JButton backBtn = new JButton("Back");
         Theme.styleSecondaryButton(backBtn);
-        backBtn.addActionListener(e -> navigate(new SeatSelection(context).getMainPanel(),
-                "Movie Ticket Booking System - Seat Selection", 700, 580));
+        backBtn.addActionListener(e -> navigate(
+                new SeatSelection(context).getMainPanel(),
+                "Movie Ticket Booking System - Seat Selection",
+                720,
+                580
+        ));
 
         JButton proceedBtn = new JButton("Proceed to Payment →");
         Theme.stylePrimaryButton(proceedBtn);
-        proceedBtn.addActionListener(e -> {
-            if (context != null) {
-                String bookingId = "BK-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
-                context.addBooking(new CustomerContext.BookingItem(
-                        bookingId,
-                        screening != null ? screening.screeningId() : "SCR-102",
-                        title,
-                        screeningText,
-                        seats,
-                        total,
-                        "Confirmed"
-                ));
-            }
-            JOptionPane.showMessageDialog(
-                    mainPanel,
-                    "Booking confirmed and added to My Bookings.",
-                    "Booking Confirmed",
-                    JOptionPane.INFORMATION_MESSAGE
-            );
-            navigate(new MyBookings(context).getMainPanel(),
-                    "Movie Ticket Booking System - My Bookings", 720, 520);
-        });
+        proceedBtn.setEnabled(screeningItem != null && !seats.isEmpty());
+        proceedBtn.addActionListener(e ->
+                openPaymentScreen(movieItem, screeningItem, seats, screeningText)
+        );
 
         actions.add(backBtn);
         actions.add(proceedBtn);
+        return actions;
+    }
 
-        mainPanel.add(card, BorderLayout.CENTER);
-        mainPanel.add(actions, BorderLayout.SOUTH);
+    private void openPaymentScreen(
+            CustomerContext.MovieItem movieItem,
+            CustomerContext.ScreeningItem screeningItem,
+            List<String> seatLabels,
+            String screeningText
+    ) {
+        JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(mainPanel);
+        if (frame == null || screeningItem == null || seatLabels.isEmpty()) {
+            return;
+        }
+
+        CheckoutRequest request = buildCheckoutRequest(movieItem, screeningItem, seatLabels);
+        if (request.selectedSeats().isEmpty()) {
+            JOptionPane.showMessageDialog(
+                    mainPanel,
+                    "Please go back and select at least one valid seat.",
+                    "No Seats Selected",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        Runnable onBackToSummary = () -> showFixedScreen(
+                frame,
+                new BookingSummary(context, seatService).getMainPanel(),
+                "Movie Ticket Booking System - Booking Summary",
+                560,
+                440
+        );
+
+        PaymentScreen paymentScreen = new PaymentScreen(
+                request,
+                onBackToSummary,
+                result -> handleCheckoutSuccess(frame, result, screeningText)
+        );
+
+        showPackedScreen(
+                frame,
+                paymentScreen.getMainPanel(),
+                "Movie Ticket Booking System - Payment"
+        );
+    }
+
+    private void handleCheckoutSuccess(
+            JFrame frame,
+            CheckoutResult result,
+            String screeningText
+    ) {
+        if (context != null) {
+            List<String> bookedSeats = result.request().selectedSeats().stream()
+                    .map(Seat::getSeatLabel)
+                    .toList();
+            context.addBooking(new CustomerContext.BookingItem(
+                    result.booking().getBookingId(),
+                    result.booking().getScreeningId(),
+                    result.request().movie().getTitle(),
+                    screeningText,
+                    bookedSeats,
+                    result.payment().getAmount(),
+                    result.booking().getStatus()
+            ));
+            context.setSelectedSeats(List.of());
+        }
+
+        Runnable onBackToDashboard = () -> showFixedScreen(
+                frame,
+                new CustomerDashboard(context).getMainPanel(),
+                "Movie Ticket Booking System - Customer Dashboard",
+                900,
+                600
+        );
+
+        TicketScreen ticketScreen = new TicketScreen(result, onBackToDashboard, true);
+        showPackedScreen(
+                frame,
+                ticketScreen.getMainPanel(),
+                "Movie Ticket Booking System - Ticket"
+        );
+    }
+
+    private CheckoutRequest buildCheckoutRequest(
+            CustomerContext.MovieItem movieItem,
+            CustomerContext.ScreeningItem screeningItem,
+            List<String> seatLabels
+    ) {
+        User customer = resolveCustomer();
+        Movie movie = resolveMovie(movieItem);
+        Screening screening = resolveScreening(screeningItem, movie);
+        List<Seat> seats = seatService.toSeatObjects(screening.getScreeningId(), seatLabels);
+        return new CheckoutRequest(customer, movie, screening, seats);
+    }
+
+    private User resolveCustomer() {
+        User loggedIn = AuthService.getCurrentUser();
+        if (loggedIn != null) {
+            return loggedIn;
+        }
+
+        String id = context != null && context.getCustomerId() != null
+                ? context.getCustomerId()
+                : "U-GUEST";
+        String fullName = context != null && context.getCustomerName() != null
+                ? context.getCustomerName().trim()
+                : "Guest Customer";
+        String[] nameParts = fullName.split("\\s+", 2);
+        String firstName = nameParts[0];
+        String lastName = nameParts.length > 1 ? nameParts[1] : "";
+
+        return new Customer(
+                id,
+                firstName,
+                lastName,
+                context != null ? context.getEmail() : "",
+                "",
+                context != null ? context.getBirthdate() : null,
+                "Active"
+        );
+    }
+
+    private Movie resolveMovie(CustomerContext.MovieItem movieItem) {
+        if (context != null && context.getMovieService() != null && movieItem != null) {
+            Movie found = context.getMovieService().getMovieById(movieItem.id());
+            if (found != null) {
+                return found;
+            }
+        }
+
+        if (movieItem == null) {
+            return new Movie("MOV-001", "Dune: Part Two", "Sci-Fi", 120, "PG", "", "");
+        }
+
+        return new Movie(
+                movieItem.id(),
+                movieItem.title(),
+                movieItem.genre(),
+                parseDurationMins(movieItem.meta()),
+                movieItem.rating(),
+                movieItem.synopsis(),
+                ""
+        );
+    }
+
+    private Screening resolveScreening(CustomerContext.ScreeningItem item, Movie movie) {
+        if (context != null && context.getScreeningService() != null && item != null) {
+            Screening found = context.getScreeningService().getScreeningById(item.screeningId());
+            if (found != null) {
+                return found;
+            }
+        }
+
+        LocalDateTime showTime = item != null && item.showDateTime() != null
+                ? item.showDateTime()
+                : LocalDateTime.now().plusDays(1);
+        return new Screening(
+                item != null ? item.screeningId() : "SCR-101",
+                movie.getMovieId(),
+                showTime,
+                item != null ? item.cinemaHall() : "Cinema 1",
+                item != null ? item.price() : 250.00,
+                item != null ? item.status() : "Approved"
+        );
+    }
+
+    private static int parseDurationMins(String meta) {
+        if (meta == null) {
+            return 120;
+        }
+        Matcher matcher = DURATION_PATTERN.matcher(meta);
+        if (matcher.find()) {
+            try {
+                return Integer.parseInt(matcher.group(1));
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return 120;
+    }
+
+    private static String formatScreeningText(CustomerContext.ScreeningItem screening) {
+        if (screening == null) {
+            return "No screening selected";
+        }
+        return screening.displayDateTime()
+                + " | " + screening.cinemaHall()
+                + " (" + screening.screeningId() + ")";
     }
 
     private void navigate(JPanel panel, String title, int width, int height) {
         JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(mainPanel);
+        showFixedScreen(frame, panel, title, width, height);
+    }
+
+    private static void showFixedScreen(
+            JFrame frame,
+            JPanel panel,
+            String title,
+            int width,
+            int height
+    ) {
         if (frame == null) {
             return;
         }
         frame.setTitle(title);
         frame.setContentPane(panel);
         frame.setSize(width, height);
+        frame.setLocationRelativeTo(null);
+        frame.revalidate();
+        frame.repaint();
+    }
+
+    private static void showPackedScreen(JFrame frame, JPanel panel, String title) {
+        if (frame == null) {
+            return;
+        }
+        frame.setTitle(title);
+        frame.setContentPane(panel);
+        frame.pack();
         frame.setLocationRelativeTo(null);
         frame.revalidate();
         frame.repaint();
