@@ -89,17 +89,21 @@ public class PaymentScreen {
     private double orderAnimProgress;
     private int orderFullHeight;
 
-    public PaymentScreen() {
-        this(createDemoRequest(), null, null);
-    }
+    public PaymentScreen(
+            CheckoutRequest request,
+            Runnable onBack,
+            Consumer<CheckoutResult> onCheckoutSuccess,
+            CheckoutFacade checkoutFacade
+    ) {
+        if (request == null) {
+            throw new IllegalArgumentException("Checkout request is required.");
+        }
+        if (checkoutFacade == null) {
+            throw new IllegalArgumentException("Checkout facade is required.");
+        }
 
-    public PaymentScreen(CheckoutRequest request) {
-        this(request, null, null);
-    }
-
-    public PaymentScreen(CheckoutRequest request, Runnable onBack, Consumer<CheckoutResult> onCheckoutSuccess) {
-        this.request = request == null ? createDemoRequest() : request;
-        this.checkoutFacade = new CheckoutFacade();
+        this.request = request;
+        this.checkoutFacade = checkoutFacade;
         this.onBack = onBack;
         this.onCheckoutSuccess = onCheckoutSuccess;
 
@@ -402,56 +406,10 @@ public class PaymentScreen {
         }
     }
 
-    private static CheckoutRequest createDemoRequest() {
-        User current = AuthService.getCurrentUser();
-        if (current == null) {
-            current = new Customer(
-                    "U-999",
-                    "Shima",
-                    "Demo",
-                    "shima@example.com",
-                    "",
-                    LocalDate.of(2002, 5, 14),
-                    "Active"
-            );
-        }
-        Movie movie = new Movie(
-                "MOV-001",
-                "Godzilla Minus Zero",
-                "Action",
-                135,
-                "PG",
-                "A gripping monster thriller.",
-                ""
-        );
-        Screening screening = new Screening(
-                "SCR-001",
-                movie.getMovieId(),
-                LocalDateTime.of(2026, 11, 29, 14, 15),
-                "Hall 1",
-                250.0,
-                "Approved"
-        );
-        List<Seat> seats = List.of(
-                new Seat("SEAT-E5", screening.getScreeningId(), 'E', 5, false),
-                new Seat("SEAT-E6", screening.getScreeningId(), 'E', 6, false)
-        );
-        return new CheckoutRequest(current, movie, screening, seats);
-    }
 
     public JPanel getMainPanel() {
         return mainPanel;
     }
 
-    public static void main(String[] args) {
-        Theme.applyTheme();
-        SwingUtilities.invokeLater(() -> {
-            JFrame frame = new JFrame("Movie Ticket Booking System - Payment");
-            frame.setContentPane(new PaymentScreen().getMainPanel());
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            frame.pack();
-            frame.setLocationRelativeTo(null);
-            frame.setVisible(true);
-        });
-    }
+
 }

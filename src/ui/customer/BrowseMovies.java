@@ -2,18 +2,21 @@ package ui.customer;
 
 import model.Movie;
 import util.Theme;
+import util.MovieGenres;
 
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import java.awt.*;
-import java.lang.reflect.Method;
+//import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
+import util.PosterImageLoader;
 
 public class BrowseMovies {
     private static final int WINDOW_WIDTH = 820;
     private static final int WINDOW_HEIGHT = 560;
+    private String activeGenre = MovieGenres.ALL_FILTER;
 
     // Non-final so Swing GUI form binding works if BrowseMovies.form binds mainPanel
     private JPanel mainPanel;// = new JPanel(new BorderLayout(0, 12));
@@ -25,10 +28,10 @@ public class BrowseMovies {
     private JPanel filterPanel;// = new JPanel(new BorderLayout(0, 8));
     private JScrollPane scrollPane;
     private final CustomerContext context;
-    private String activeGenre = "All";
+    //private String activeGenre = "All";
 
     // Fallback movies if context or MovieService has no movies yet
-    private static final List<CustomerContext.MovieItem> SAMPLE_MOVIES = List.of(
+    /*private static final List<CustomerContext.MovieItem> SAMPLE_MOVIES = List.of(
             new CustomerContext.MovieItem(
                     "MOV-1", "DUNE: PART TWO", "Action", "Sci-Fi · 166 min", "PG-13",
                     "Sat, Nov 14 • 7:00 PM", 4,
@@ -49,7 +52,7 @@ public class BrowseMovies {
                     "Sat, Nov 14 • 7:00 PM", 1,
                     "A veteran driver takes one last route through Manila.", "#0F766E"
             )
-    );
+    );*/
 
     public BrowseMovies(CustomerContext context) {
         this.context = context;
@@ -96,7 +99,7 @@ public class BrowseMovies {
         chipRowPanel.setBackground(Theme.BACKGROUND);
 
         ButtonGroup genreGroup = new ButtonGroup();
-        for (String genre : List.of("All", "Action", "Sci-Fi", "Comedy", "Romance", "Drama")) {
+        for (String genre : MovieGenres.BROWSE_FILTERS) {
             JToggleButton chip = new JToggleButton(genre, genre.equals(activeGenre));
             chip.putClientProperty("FlatLaf.style", "arc: 999");
             chip.addActionListener(e -> {
@@ -132,7 +135,8 @@ public class BrowseMovies {
         List<CustomerContext.MovieItem> sourceMovies = loadMoviesFromService();
 
         List<CustomerContext.MovieItem> filtered = sourceMovies.stream()
-                .filter(m -> activeGenre.equals("All") || m.genre().equalsIgnoreCase(activeGenre))
+                .filter(m -> activeGenre.equals(MovieGenres.ALL_FILTER)
+                        || m.genre().equalsIgnoreCase(activeGenre))
                 .filter(m -> query.isEmpty()
                         || m.title().toLowerCase().contains(query)
                         || m.genre().toLowerCase().contains(query))
@@ -198,34 +202,24 @@ public class BrowseMovies {
         String title = safeString(movie.getTitle(), "Untitled Movie");
         String genre = safeString(movie.getGenre(), "General");
 
-        // Supports getRating(), getAgeRating(), or getMpaaRating() if present; defaults to "PG"
-        String rating = safeString(
-                invokeStringGetter(movie, "getRating", "getAgeRating", "getMpaaRating"),
-                "PG"
-        );
-
-        int durationMinutes = invokeIntGetter(movie, 120, "getDurationMinutes", "getDuration", "getRuntimeMinutes");
+        String rating = safeString(movie.getMtrcbRating(), "Not rated");
+        int durationMinutes = movie.getDurationMins();
         String meta = genre + " · " + durationMinutes + " min";
-
-        String synopsis = safeString(
-                invokeStringGetter(movie, "getSynopsis", "getDescription"),
-                ""
-        );
+        String synopsis = safeString(movie.getDescription(), "");
 
         int showtimeCount = 0;
-        String nextShowtime = "Check showtimes";
+        String nextShowtime = "No approved showtimes";
         if (context != null && context.getScreeningService() != null) {
-            var upcoming = context.getScreeningService().getUpcomingScreeningsByMovie(id);
-            if (upcoming != null) {
-                showtimeCount = upcoming.size();
-                if (!upcoming.isEmpty()) {
-                    nextShowtime = upcoming.get(0).getFormattedDateTime();
-                }
+            var upcoming = context.getScreeningService().getScreeningsForMovie(id);
+            showtimeCount = upcoming.size();
+            if (!upcoming.isEmpty()) {
+                nextShowtime = upcoming.get(0).getFormattedDateTime();
             }
         }
 
         String[] palette = {"#1E3A8A", "#EA580C", "#DB2777", "#0F766E", "#4338CA", "#047857"};
         String accentHex = palette[index % palette.length];
+        String posterPath = safeString(movie.getPoster(), "");
 
         return new CustomerContext.MovieItem(
                 id,
@@ -236,11 +230,12 @@ public class BrowseMovies {
                 nextShowtime,
                 showtimeCount,
                 synopsis,
-                accentHex
+                accentHex,
+                posterPath
         );
     }
 
-    private String invokeStringGetter(Object target, String... methodNames) {
+    /*private String invokeStringGetter(Object target, String... methodNames) {
         if (target == null) {
             return null;
         }
@@ -274,7 +269,7 @@ public class BrowseMovies {
             }
         }
         return fallback;
-    }
+    }*/
 
     private String safeString(String value, String fallback) {
         return (value == null || value.isBlank()) ? fallback : value;
@@ -294,6 +289,17 @@ public class BrowseMovies {
         JLabel posterTitle = new JLabel(movie.title());
         posterTitle.setForeground(Color.WHITE);
         posterTitle.setFont(new Font("SansSerif", Font.BOLD, 15));
+        ImageIcon posterIcon = PosterImageLoader.load(
+                movie.posterPath(),
+                220,
+                120
+        );
+
+        if (posterIcon != null) {
+            posterTitle.setText("");
+            posterTitle.setIcon(posterIcon);
+        }
+
         poster.add(posterTitle);
 
         JPanel infoPanel = new JPanel();

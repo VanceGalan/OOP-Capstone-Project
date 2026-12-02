@@ -243,6 +243,8 @@ public class MyProfile {
             u.setLastName(last);
             u.setBirthdate(bday);
             AuthService.saveUsers(users);
+            AuthService.refreshCurrentUser(u);
+
 
             String fullName = first + " " + last;
             if (context != null) { context.setCustomerName(fullName); context.setBirthdate(bday); }
@@ -265,8 +267,24 @@ public class MyProfile {
             User u = currentUserRecord(users);
             if (u == null) { showError("User not found in users.txt."); return; }
 
+            boolean emailInUse = users.stream().anyMatch(existing ->
+                    existing != null
+                            && !java.util.Objects.equals(
+                            existing.getUserId(),
+                            u.getUserId()
+                    )
+                            && existing.getEmail() != null
+                            && existing.getEmail().trim().equalsIgnoreCase(email)
+            );
+
+            if (emailInUse) {
+                showError("An account with this email already exists.");
+                return;
+            }
+
             u.setEmail(email);
             AuthService.saveUsers(users);
+            AuthService.refreshCurrentUser(u);
             if (context != null) context.setEmail(email);
 
             setPanelEnabled(changeEmailPanel, false);
@@ -279,6 +297,14 @@ public class MyProfile {
             String confP = new String(confirmPassField.getPassword());
             if (oldP.isEmpty() || newP.isEmpty() || confP.isEmpty()) {
                 showError("All password fields are required.");
+                return;
+            }
+            if (newP.length() < AuthService.MIN_PASSWORD_LENGTH) {
+                showError(
+                        "New password must be at least "
+                                + AuthService.MIN_PASSWORD_LENGTH
+                                + " characters."
+                );
                 return;
             }
             if (!newP.equals(confP)) {
@@ -295,6 +321,7 @@ public class MyProfile {
 
             u.setPasswordHash(AuthService.hashPassword(newP));
             AuthService.saveUsers(users);
+            AuthService.refreshCurrentUser(u);
             oldPassField.setText(""); newPassField.setText(""); confirmPassField.setText("");
             setPanelEnabled(changePassPanel, false);
             JOptionPane.showMessageDialog(mainPanel, "Password updated.", "Success", JOptionPane.INFORMATION_MESSAGE);

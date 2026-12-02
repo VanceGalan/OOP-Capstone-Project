@@ -60,10 +60,6 @@ public class AddEditScreening {
     private final Screening screeningToEdit;
     private final boolean viewOnly;
 
-    public AddEditScreening() {
-        this(OrganizerContext.createDemoContext(), null, false);
-    }
-
     public AddEditScreening(OrganizerContext context, Screening screeningToEdit, boolean viewOnly) {
         this.context = context;
         this.screeningToEdit = screeningToEdit;

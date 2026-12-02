@@ -19,6 +19,7 @@ import java.util.List;
 public class AuthService {
     private static final Path USERS_FILE = Paths.get("data", "users.txt");
     private static User currentUser = null;
+    public static final int MIN_PASSWORD_LENGTH = 8;
 
     /**
      * Registers a new Customer account and saves it to data/users.txt.
@@ -79,6 +80,17 @@ public class AuthService {
 
     public static User getCurrentUser() {
         return currentUser;
+    }
+
+    public static void refreshCurrentUser(User updatedUser) {
+        if (updatedUser == null || currentUser == null) {
+            return;
+        }
+
+        if (currentUser.getUserId() != null
+                && currentUser.getUserId().equals(updatedUser.getUserId())) {
+            currentUser = updatedUser;
+        }
     }
 
     public static void logout() {

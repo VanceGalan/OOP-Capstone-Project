@@ -11,33 +11,4 @@ public class EventOrganizer extends User {
         super(userId, firstName, lastName, email, passwordHash, birthdate, status);
     }
 
-
-    @Override
-    public void showRoleMenu() {
-
-    }
-
-    public void createMovie() {
-
-    }
-
-    public void updateMovie() {
-
-    }
-
-    public void deleteMovie() {
-
-    }
-
-    public void createScreening() {
-
-    }
-
-    public void updateScreening() {
-
-    }
-
-    public void deleteScreening() {
-
-    }
 }
