@@ -96,7 +96,7 @@ public class BrowseMovies {
         chipRowPanel.setBackground(Theme.BACKGROUND);
 
         ButtonGroup genreGroup = new ButtonGroup();
-        for (String genre : List.of("All", "Action", "Comedy", "Romance", "Drama")) {
+        for (String genre : List.of("All", "Action", "Sci-Fi", "Comedy", "Romance", "Drama")) {
             JToggleButton chip = new JToggleButton(genre, genre.equals(activeGenre));
             chip.putClientProperty("FlatLaf.style", "arc: 999");
             chip.addActionListener(e -> {
@@ -138,8 +138,21 @@ public class BrowseMovies {
                         || m.genre().toLowerCase().contains(query))
                 .toList();
 
-        for (CustomerContext.MovieItem movie : filtered) {
-            cardsGridPanel.add(createMovieCard(movie));
+//        for (CustomerContext.MovieItem movie : filtered) {
+//            cardsGridPanel.add(createMovieCard(movie));
+//        }
+
+        if (filtered.isEmpty()) {
+            cardsGridPanel.setLayout(new BorderLayout());
+            JLabel emptyLbl = new JLabel("No movies showing", SwingConstants.CENTER);
+            emptyLbl.setFont(Theme.HEADING);
+            emptyLbl.setForeground(Theme.MUTED);
+            cardsGridPanel.add(emptyLbl, BorderLayout.CENTER);
+        } else {
+            cardsGridPanel.setLayout(new GridLayout(0, 3, 12, 12));
+            for (CustomerContext.MovieItem movie : filtered) {
+                cardsGridPanel.add(createMovieCard(movie));
+            }
         }
 
         cardsGridPanel.revalidate();
@@ -148,12 +161,12 @@ public class BrowseMovies {
 
     private List<CustomerContext.MovieItem> loadMoviesFromService() {
         if (context == null || context.getMovieService() == null) {
-            return SAMPLE_MOVIES;
+            return new ArrayList<>();
         }
 
         List<Movie> serviceMovies = context.getMovieService().getAllMovies();
         if (serviceMovies == null || serviceMovies.isEmpty()) {
-            return SAMPLE_MOVIES;
+            return new ArrayList<>();
         }
 
         List<CustomerContext.MovieItem> mapped = new ArrayList<>();
@@ -162,6 +175,23 @@ public class BrowseMovies {
         }
         return mapped;
     }
+
+//    private List<CustomerContext.MovieItem> loadMoviesFromService() {
+//        if (context == null || context.getMovieService() == null) {
+//            return SAMPLE_MOVIES;
+//        }
+//
+//        List<Movie> serviceMovies = context.getMovieService().getAllMovies();
+//        if (serviceMovies == null || serviceMovies.isEmpty()) {
+//            return SAMPLE_MOVIES;
+//        }
+//
+//        List<CustomerContext.MovieItem> mapped = new ArrayList<>();
+//        for (int i = 0; i < serviceMovies.size(); i++) {
+//            mapped.add(toMovieItem(serviceMovies.get(i), i));
+//        }
+//        return mapped;
+//    }
 
     private CustomerContext.MovieItem toMovieItem(Movie movie, int index) {
         String id = safeString(movie.getMovieId(), "MOV-" + (index + 1));

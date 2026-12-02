@@ -3,3 +3,4 @@ U-002|EventOrganizer|Lance|Organizer|organizer@cinema.com|55a58b650284debf06c772
 U-003|Customer|Lance|Home|ldhomecillo@gmail.com|fc076509108d878a45ee3f3d2863a8e4f0a771b378f290993f7cc808ed657a57|2021-04-04|Active
 U-004|Customer|John|Doe|johndoe@gmail.com|ef797c8118f02dfb649607dd5d3f8c7623048c9c063d532cc95c5ed7a898a64f|2006-01-01|Active
 U-005|Customer|Lance|Sping|lancesping@gmail.com|6203bd0c0ec294b3d090eb3d477d7d0ef9634605ff703081401cc9b97f1d22eb|2002-01-03|Active
+U-006|Customer|Vance Menard A.|Galan|vancemenardgalan@gmail.com|d4c59e01ae11d2114f6c9160cf959981ef6373b85c44901a57a1af642505ae79|2006-05-09|Active
