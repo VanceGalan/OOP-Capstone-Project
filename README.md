@@ -30,12 +30,10 @@ OOP-Capstone-Project/
 │   │   └── payment/
 │   └── util/                  # Theme, genres, and poster loading
 ├── data/                      # Local text records
-├── docs/                      # UX board, naming notes, existing UML file
-├── lib/flatlaf-3.8.jar
-├── SETUP.md
-├── README.md                  # Existing project README
-├── README_CAPSTONE.md         # This source-based project write-up
-└── UML_CLASS_DIAGRAM.md       # Mermaid class diagram
+├── docs/                      # UX board, naming notes
+├── lib/flatlaf-3.8.jar                 
+├── README.md         
+└── UML.md                 
 ```
 
 ## Group Members
