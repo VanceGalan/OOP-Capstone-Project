@@ -141,7 +141,7 @@ java -cp "out;lib/flatlaf-3.8.jar" Main
 | Rubric item | Current source evidence |
 | --- | --- |
 | Classes and objects | Implemented across model, service, and Swing UI types. |
-| Class diagram | [UML_CLASS_DIAGRAM.md](UML.md) lists the named source types, fields, methods, inheritance, implementations, object-field associations, and ID-based relationships. |
+| Class diagram | [UML.md](UML.md) lists the named source types, fields, methods, inheritance, implementations, object-field associations, and ID-based relationships. |
 | Four OOP principles | Examples are identified above. |
 | Exception handling | Standard exceptions are thrown and caught; no custom exception types are defined. |
 | File handling | Local text records and ticket/poster images are implemented. |
