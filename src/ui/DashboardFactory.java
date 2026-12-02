@@ -24,12 +24,6 @@ public class DashboardFactory {
     private static final ScreeningService SCREENING_SERVICE = new ScreeningService();
     private static final RefundRequestService REFUND_REQUEST_SERVICE = new RefundRequestService();
 
-    /*static {
-        OrganizerContext oc = OrganizerContext.createDemoContext();
-        MOVIE_SERVICE = oc.getMovieService();
-        SCREENING_SERVICE = oc.getScreeningService();
-    }*/
-
     public static JPanel createDashboard(User user){
         if (user instanceof Admin admin) {
             return new AdminDashboard(

@@ -6,15 +6,6 @@ import java.awt.*;
 
 /**
  * Theme.java — ONE place for colors / fonts / button styles.
- * Location: src/util/Theme.java
- * Owner: Vance (Day 1)
- *
- * RULE: Never hard-code colors in your screens.
- *   DO:   loginBtn.setBackground(Theme.PRIMARY);
- *   DON'T: loginBtn.setBackground(new Color(79, 70, 229));
- *
- * If you follow this, changing ONE line here changes ALL 20 screens.
- * You CAN update this file later — that's the point.
  */
 public class Theme {
 

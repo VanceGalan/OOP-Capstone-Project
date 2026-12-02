@@ -60,10 +60,6 @@ public class AddEditMovie {
     private final Movie movieToEdit;
     private String selectedPosterPath = "";
 
-    /*public AddEditMovie() {
-        this(OrganizerContext.createDemoContext(), null);
-    }*/
-
     public AddEditMovie(OrganizerContext context, Movie movieToEdit) {
         this.context = context;
         this.movieToEdit = movieToEdit;

@@ -48,9 +48,6 @@ public class MovieService {
     /**
      * Kept for compatibility with callers referencing the older singular name.
      */
-    public List<Movie> getAllMovie() {
-        return getAllMovies();
-    }
 
     public Movie getMovieById(String movieId) {
         if (isBlank(movieId)) {
@@ -107,16 +104,9 @@ public class MovieService {
         return getMovieById(movieId) != null;
     }
 
-    public int getMovieCount() {
-        return movies.size();
-    }
-
     /**
      * Kept for compatibility with earlier callers.
      */
-    public int getMovie() {
-        return getMovieCount();
-    }
 
     private void validateMovie(Movie movie) {
         if (movie == null) {

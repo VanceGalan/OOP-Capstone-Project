@@ -17,17 +17,9 @@ public class Booking {
         this.status = status;
     }
 
-    public double calculateTotal() {
-
-        return 0;
-    }
 
     public void confirmBooking() {
         this.status = "Confirmed";
-    }
-
-    public void cancelBooking() {
-        this.status = "Pending Refund";
     }
 
     public String getBookingId() {

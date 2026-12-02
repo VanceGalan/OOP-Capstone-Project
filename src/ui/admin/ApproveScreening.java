@@ -14,7 +14,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 public class ApproveScreening {
-    // Keep the fields bound in ApproveScreening.form.
     private JPanel mainPanel;
     private JScrollPane cardsScrollPane;
     private JPanel cardsPanel;

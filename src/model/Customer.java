@@ -11,22 +11,5 @@ public class Customer extends User {
         super(userId, firstName, lastName, email, passwordHash, birthdate, status);
     }
 
-    @Override
-    public void showRoleMenu() {
-
-    }
-
-    public void selectSeats() {
-
-    }
-
-    public void purchaseTicket() {
-
-    }
-
-    public void cancelRefund() {
-
-    }
-
 
 }

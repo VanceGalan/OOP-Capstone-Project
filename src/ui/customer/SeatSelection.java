@@ -427,33 +427,4 @@ public class SeatSelection {
         return new ImageIcon(img);
     }
 
-    /*public static void main(String[] args) {
-        Theme.applyTheme();
-        SwingUtilities.invokeLater(() -> {
-            CustomerContext demoContext = createDemoContext();
-            JFrame frame = new JFrame("Movie Ticket Booking System - Seat Selection");
-            frame.setContentPane(new SeatSelection(demoContext).getMainPanel());
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            frame.pack();
-            frame.setLocationRelativeTo(null);
-            frame.setVisible(true);
-        });
-    }
-
-    private static CustomerContext createDemoContext() {
-        CustomerContext demo = new CustomerContext(null, null, "U-999", "Shima Demo", null);
-        demo.setSelectedScreening(new CustomerContext.ScreeningItem(
-                "SCR-001",
-                "MOV-001",
-                "Dune: Part Two",
-                LocalDateTime.now().plusDays(1).withHour(19).withMinute(0),
-                "Sat, Nov 14, 2026 • 7:00 PM",
-                "Hall 1",
-                320.00,
-                48,
-                "Approved",
-                List.of()
-        ));
-        return demo;
-    }*/
 }
