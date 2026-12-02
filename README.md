@@ -10,7 +10,7 @@ This Java desktop application supports a movie ticket booking workflow with thre
 
 Checkout creates booking, payment, ticket, and seat records. The project uses local files under `data/`; it does not use a database or a remote payment gateway. Card and QR payment flows are demonstrations: card input is validated locally, and QR verification is simulated in the UI.
 
-The full source-derived diagram is in [UML_CLASS_DIAGRAM.md](UML.md).
+The full source-derived diagram is in [UML.md](UML.md).
 
 
 ## Project Structure
