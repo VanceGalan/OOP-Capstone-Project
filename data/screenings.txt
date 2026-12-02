@@ -1,4 +1,4 @@
-SCR-001|MOV-001|2026-12-05T19:00:00|Hall 1|320.00|Approved|U-002|
+SCR-001|MOV-001|2026-12-05T19:00:00|Hall 1|320.00|Rejected|U-002|expired
 SCR-002|MOV-001|2026-12-06T21:30:00|Hall 2|350.00|Approved|U-002|
-SCR-003|MOV-002|2026-12-07T16:30:00|Hall 2|280.00|Pending|U-002|
+SCR-003|MOV-002|2026-12-07T16:30:00|Hall 2|280.00|Rejected|U-002|We are fully booked.
 SCR-004|MOV-003|2026-12-07T19:00:00|Hall 3|260.00|Rejected|U-002|Hall 3 has scheduled maintenance at 7:00 PM. Please move to Hall 1 or another time.

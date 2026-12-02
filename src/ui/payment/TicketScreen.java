@@ -76,14 +76,27 @@ public class TicketScreen {
     private int bannerFullHeight;
 
     public TicketScreen() {
-        this(createDemoResult(), null, true);
+        this(createDemoResult(), null, true, false);
     }
 
     public TicketScreen(CheckoutResult result) {
-        this(result, null, true);
+        this(result, null, true, false);
     }
 
-    public TicketScreen(CheckoutResult result, Runnable onBack, boolean showInitialBanner) {
+    public TicketScreen(
+            CheckoutResult result,
+            Runnable onBack,
+            boolean showInitialBanner
+    ) {
+        this(result, onBack, showInitialBanner, false);
+    }
+
+    public TicketScreen(
+            CheckoutResult result,
+            Runnable onBack,
+            boolean showInitialBanner,
+            boolean saveAutomatically
+    ) {
         this.result = result == null ? createDemoResult() : result;
         this.onBack = onBack;
 
@@ -91,12 +104,29 @@ public class TicketScreen {
         populateData();
         wireActions();
 
-        if (showInitialBanner) {
-            SwingUtilities.invokeLater(() -> showTemporaryBanner(
-                    "Payment Successful",
-                    "Your ticket is ready",
-                    Theme.SUCCESS
-            ));
+        if (saveAutomatically || showInitialBanner) {
+            SwingUtilities.invokeLater(() -> {
+                if (saveAutomatically) {
+                    try {
+                        saveTicketFiles();
+                    } catch (RuntimeException ex) {
+                        showTemporaryBanner(
+                                "Ticket Save Failed",
+                                ex.getMessage(),
+                                Theme.DANGER
+                        );
+                        return;
+                    }
+                }
+
+                if (showInitialBanner) {
+                    showTemporaryBanner(
+                            "Payment Successful",
+                            "Your ticket is ready",
+                            Theme.SUCCESS
+                    );
+                }
+            });
         }
     }
 
@@ -206,24 +236,29 @@ public class TicketScreen {
     }
 
     private void handleSaveTicket() {
+        try {
+            saveTicketFiles();
+            showTemporaryBanner("Ticket Saved", "", Theme.SUCCESS);
+        } catch (RuntimeException ex) {
+            showTemporaryBanner("Save Failed", ex.getMessage(), Theme.DANGER);
+        }
+    }
+
+    private void saveTicketFiles() {
         Ticket ticket = result.ticket();
         String rawId = ticket.getTicketId();
         String safeId = (rawId == null || rawId.isBlank())
                 ? "TICKET"
                 : rawId.replaceAll("[^a-zA-Z0-9_-]", "_");
-        File pngFile = Paths.get("data", "saved_tickets", safeId + ".png").toFile();
 
-        try {
-            ticket.saveTicketToFile();
-            PaymentThemeHelper.exportComponentAsPng(ticketCardPanel, pngFile);
-            showTemporaryBanner(
-                    "Ticket Saved",
-                    "",
-                    Theme.SUCCESS
-            );
-        } catch (RuntimeException ex) {
-            showTemporaryBanner("Save Failed", ex.getMessage(), Theme.DANGER);
-        }
+        File pngFile = Paths.get(
+                "data",
+                "saved_tickets",
+                safeId + ".png"
+        ).toFile();
+
+        ticket.saveTicketToFile();
+        PaymentThemeHelper.exportComponentAsPng(ticketCardPanel, pngFile);
     }
 
     private void handleBackToDashboard() {

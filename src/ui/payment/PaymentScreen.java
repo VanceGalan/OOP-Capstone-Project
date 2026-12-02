@@ -97,9 +97,35 @@ public class PaymentScreen {
         this(request, null, null);
     }
 
-    public PaymentScreen(CheckoutRequest request, Runnable onBack, Consumer<CheckoutResult> onCheckoutSuccess) {
+    /*public PaymentScreen(CheckoutRequest request, Runnable onBack, Consumer<CheckoutResult> onCheckoutSuccess) {
         this.request = request == null ? createDemoRequest() : request;
         this.checkoutFacade = new CheckoutFacade();
+        this.onBack = onBack;
+        this.onCheckoutSuccess = onCheckoutSuccess;
+
+        applyStyles();
+        populateData();
+        wireActions();
+    }
+*/
+    public PaymentScreen(
+            CheckoutRequest request,
+            Runnable onBack,
+            Consumer<CheckoutResult> onCheckoutSuccess
+    ) {
+        this(request, onBack, onCheckoutSuccess, new CheckoutFacade());
+    }
+
+    public PaymentScreen(
+            CheckoutRequest request,
+            Runnable onBack,
+            Consumer<CheckoutResult> onCheckoutSuccess,
+            CheckoutFacade checkoutFacade
+    ) {
+        this.request = request == null ? createDemoRequest() : request;
+        this.checkoutFacade = checkoutFacade == null
+                ? new CheckoutFacade()
+                : checkoutFacade;
         this.onBack = onBack;
         this.onCheckoutSuccess = onCheckoutSuccess;
 
@@ -454,4 +480,6 @@ public class PaymentScreen {
             frame.setVisible(true);
         });
     }
+
+
 }

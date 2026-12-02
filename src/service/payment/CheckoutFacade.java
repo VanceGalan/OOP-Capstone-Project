@@ -11,29 +11,58 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import model.Movie;
+import model.Screening;
+import service.MovieService;
+import service.ScreeningService;
+
+import java.time.LocalDateTime;
+import java.util.Objects;
+
 public class CheckoutFacade {
     private final PaymentFileStore fileStore;
     private final SeatService seatService;
 
-    public CheckoutFacade() {
-        this(new SeatService());
-    }
+    private final MovieService movieService;
+    private final ScreeningService screeningService;
 
-    private CheckoutFacade(SeatService sharedSeatService) {
-        this(new PaymentFileStore(sharedSeatService), sharedSeatService);
+    public CheckoutFacade() {
+        this(new PaymentFileStore(), new SeatService(), null, null);
     }
 
     public CheckoutFacade(PaymentFileStore fileStore) {
-        this(fileStore, new SeatService());
+        this(fileStore, new SeatService(), null, null);
     }
 
     public CheckoutFacade(PaymentFileStore fileStore, SeatService seatService) {
+        this(fileStore, seatService, null, null);
+    }
+
+    public CheckoutFacade(
+            MovieService movieService,
+            ScreeningService screeningService,
+            SeatService seatService
+    ) {
+        this(new PaymentFileStore(seatService), seatService, movieService, screeningService);
+    }
+
+    private CheckoutFacade(
+            PaymentFileStore fileStore,
+            SeatService seatService,
+            MovieService movieService,
+            ScreeningService screeningService
+    ) {
         this.seatService = seatService == null ? new SeatService() : seatService;
-        this.fileStore = fileStore == null ? new PaymentFileStore(this.seatService) : fileStore;
+        this.fileStore = fileStore == null
+                ? new PaymentFileStore(this.seatService)
+                : fileStore;
+        this.movieService = movieService;
+        this.screeningService = screeningService;
     }
 
     public CheckoutResult completeCheckout(CheckoutRequest request, PaymentStrategy strategy) {
         validateRequest(request, strategy);
+        validateCurrentCatalog(request);
         validateSeatsAvailable(request);
 
         double totalAmount = request.getTotalAmount();
@@ -156,5 +185,56 @@ public class CheckoutFacade {
         );
         ticket.generateQRCode();
         return ticket;
+    }
+
+    private void validateCurrentCatalog(CheckoutRequest request) {
+        // The no-argument constructor is retained for standalone demo screens.
+        if (movieService == null && screeningService == null) {
+            return;
+        }
+        if (movieService == null || screeningService == null) {
+            throw new IllegalStateException("Checkout services are not configured.");
+        }
+
+        Movie currentMovie =
+                movieService.getMovieById(request.movie().getMovieId());
+        if (currentMovie == null) {
+            throw new IllegalStateException(
+                    "This movie is no longer available. Please start again."
+            );
+        }
+
+        Screening currentScreening =
+                screeningService.getScreeningById(
+                        request.screening().getScreeningId()
+                );
+
+        if (currentScreening == null
+                || !Objects.equals(
+                currentScreening.getMovieId(),
+                currentMovie.getMovieId()
+        )) {
+            throw new IllegalStateException(
+                    "This screening is no longer available. Choose another showtime."
+            );
+        }
+
+        if (!ScreeningService.STATUS_APPROVED.equalsIgnoreCase(
+                currentScreening.getStatus())
+                || currentScreening.getShowDateTime() == null
+                || !currentScreening.getShowDateTime().isAfter(LocalDateTime.now())) {
+            throw new IllegalStateException(
+                    "This screening is no longer available. Choose another showtime."
+            );
+        }
+
+        if (Double.compare(
+                currentScreening.getPrice(),
+                request.screening().getPrice()
+        ) != 0) {
+            throw new IllegalStateException(
+                    "The ticket price changed. Please review your booking again."
+            );
+        }
     }
 }

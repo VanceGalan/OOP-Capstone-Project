@@ -20,21 +20,21 @@ import service.RefundRequestService;
 import service.payment.PaymentFileStore;
 
 public class DashboardFactory {
-    private static final MovieService MOVIE_SERVICE;
-    private static final ScreeningService SCREENING_SERVICE;
-    private static final RefundRequestService REFUND_REQUEST_SERVICE =
-            new RefundRequestService();
+    private static final MovieService MOVIE_SERVICE = new MovieService();
+    private static final ScreeningService SCREENING_SERVICE = new ScreeningService();
+    private static final RefundRequestService REFUND_REQUEST_SERVICE = new RefundRequestService();
 
-    static {
+    /*static {
         OrganizerContext oc = OrganizerContext.createDemoContext();
         MOVIE_SERVICE = oc.getMovieService();
         SCREENING_SERVICE = oc.getScreeningService();
-    }
+    }*/
 
     public static JPanel createDashboard(User user){
         if (user instanceof Admin admin) {
             return new AdminDashboard(
                     admin,
+                    MOVIE_SERVICE,
                     SCREENING_SERVICE,
                     REFUND_REQUEST_SERVICE,
                     DashboardFactory::logoutToLogin

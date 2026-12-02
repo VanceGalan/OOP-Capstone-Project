@@ -1,9 +1,13 @@
 package ui.admin;
 
-import javax.swing.*;
 import model.Admin;
+import service.MovieService;
 import service.RefundRequestService;
 import service.ScreeningService;
+import util.Theme;
+
+import javax.swing.*;
+import java.awt.*;
 
 public class AdminDashboard {
     private JPanel mainPanel;
@@ -31,12 +35,23 @@ public class AdminDashboard {
     private JButton card3OpenButton;
     private JButton logoutButton;
 
+    private final MovieService movieService;
+    private final ScreeningService screeningService;
+    private final RefundRequestService refundRequestService;
+    private final Runnable onLogout;
+
     public AdminDashboard(
             Admin admin,
+            MovieService movieService,
             ScreeningService screeningService,
             RefundRequestService refundRequestService,
             Runnable onLogout
     ) {
+        this.movieService = movieService;
+        this.screeningService = screeningService;
+        this.refundRequestService = refundRequestService;
+        this.onLogout = onLogout;
+
         String firstName = admin.getFirstName();
         greetingLabel.setText(
                 firstName == null || firstName.isBlank()
@@ -44,17 +59,107 @@ public class AdminDashboard {
                         : "Good morning, " + firstName + " 🛡"
         );
 
+        refreshSummary();
+
+        card1OpenButton.addActionListener(e -> openApproveScreening());
+        card2OpenButton.addActionListener(e -> openRefundScreen());
+        card3OpenButton.addActionListener(e -> openManageUsers());
+
+        logoutButton.addActionListener(e -> {
+            if (this.onLogout != null) {
+                this.onLogout.run();
+            }
+        });
+    }
+
+    private void refreshSummary() {
         int pendingScreenings = screeningService.getPendingCount();
         pendingPill.setText(pendingScreenings + " pending");
 
         int pendingRefunds = refundRequestService.getPendingRequestCount();
-        refundPill.setText(pendingRefunds + " refunds");
+        refundPill.setText(
+                pendingRefunds
+                        + (pendingRefunds == 1 ? " refund" : " refunds")
+        );
+    }
 
-        logoutButton.addActionListener(e -> {
-            if (onLogout != null) {
-                onLogout.run();
-            }
-        });
+    private void openRefundScreen() {
+        Window window = SwingUtilities.getWindowAncestor(mainPanel);
+        if (!(window instanceof JFrame frame)) {
+            return;
+        }
+
+        Refund refundScreen = new Refund(
+                refundRequestService,
+                movieService,
+                screeningService,
+                () -> showScreen(
+                        frame,
+                        mainPanel,
+                        "Movie Ticket Booking System - Admin Dashboard"
+                ),
+                this::refreshSummary
+        );
+
+        showScreen(
+                frame,
+                refundScreen.getMainPanel(),
+                "Movie Ticket Booking System - Refund"
+        );
+    }
+
+    private void showScreen(JFrame frame, JPanel panel, String title) {
+        frame.setTitle(title);
+        frame.setContentPane(panel);
+        frame.pack();
+        frame.setLocationRelativeTo(null);
+        frame.revalidate();
+        frame.repaint();
+    }
+
+    private void openApproveScreening() {
+        Window window = SwingUtilities.getWindowAncestor(mainPanel);
+        if (!(window instanceof JFrame frame)) {
+            return;
+        }
+
+        ApproveScreening approvalScreen = new ApproveScreening(
+                movieService,
+                screeningService,
+                () -> showScreen(
+                        frame,
+                        mainPanel,
+                        "Movie Ticket Booking System - Admin Dashboard"
+                ),
+                this::refreshSummary
+        );
+
+        showScreen(
+                frame,
+                approvalScreen.getMainPanel(),
+                "Movie Ticket Booking System - Approve Screening"
+        );
+    }
+
+    private void openManageUsers() {
+        Window window = SwingUtilities.getWindowAncestor(mainPanel);
+        if (!(window instanceof JFrame frame)) {
+            return;
+        }
+
+        ManageUsers manageUsersScreen = new ManageUsers(
+                () -> showScreen(
+                        frame,
+                        mainPanel,
+                        "Movie Ticket Booking System - Admin Dashboard"
+                )
+        );
+
+        showScreen(
+                frame,
+                manageUsersScreen.getMainPanel(),
+                "Movie Ticket Booking System - Manage Users"
+        );
     }
 
     public JPanel getMainPanel() {

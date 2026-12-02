@@ -4,9 +4,12 @@ import util.Theme;
 
 import javax.swing.*;
 import java.awt.*;
-import java.time.LocalDateTime;
+//import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import model.Screening;
+import service.SeatService;
+import util.PosterImageLoader;
 
 public class MovieDetail {
     private static final Color INDIGO = new Color(0x4F, 0x46, 0xE5);
@@ -17,19 +20,26 @@ public class MovieDetail {
     private final JButton continueButton = new JButton("Continue to Seat Selection");
     private final CustomerContext context;
     private final CustomerContext.MovieItem movie;
+    private final SeatService seatService = new SeatService();
 
     private CustomerContext.ScreeningItem chosenScreening;
 
     public MovieDetail(CustomerContext context) {
         this.context = context;
-        this.movie = (context != null && context.getSelectedMovie() != null)
-                ? context.getSelectedMovie()
-                : new CustomerContext.MovieItem(
-                "MOV-1", "DUNE: PART TWO", "Action", "Sci-Fi · 166 min", "PG-13",
-                "Sat, Nov 14 • 7:00 PM", 3,
-                "A desert epic about destiny, spice and survival.", "#1E3A8A"
-        );
+        this.movie = context == null ? null : context.getSelectedMovie();
+
         Theme.applyTheme();
+        if (movie == null) {
+            mainPanel.setBackground(Theme.BACKGROUND);
+            JLabel message = new JLabel(
+                    "No movie selected. Return to Browse Movies.",
+                    SwingConstants.CENTER
+            );
+            message.setForeground(Theme.MUTED);
+            mainPanel.add(message, BorderLayout.CENTER);
+            return;
+        }
+
         buildUi();
         loadShowtimes();
     }
@@ -61,6 +71,18 @@ public class MovieDetail {
         JLabel posterLbl = new JLabel(movie.title());
         posterLbl.setForeground(Color.WHITE);
         posterLbl.setFont(new Font("SansSerif", Font.BOLD, 13));
+
+        ImageIcon posterIcon = PosterImageLoader.load(
+                movie.posterPath(),
+                150,
+                200
+        );
+
+        if (posterIcon != null) {
+            posterLbl.setText("");
+            posterLbl.setIcon(posterIcon);
+        }
+
         poster.add(posterLbl);
 
         JPanel details = new JPanel();
@@ -132,38 +154,41 @@ public class MovieDetail {
     }
 
     private void loadShowtimes() {
-        List<CustomerContext.ScreeningItem> candidates = List.of(
-                new CustomerContext.ScreeningItem(
-                        "SCR-101", movie.id(), movie.title(),
-                        LocalDateTime.now().plusDays(1).withHour(11).withMinute(0),
-                        "Sat, Nov 14, 2026 • 11:00 AM", "Cinema 1", 250.00, 42,
-                        "Approved", List.of("A3", "B4")
-                ),
-                new CustomerContext.ScreeningItem(
-                        "SCR-102", movie.id(), movie.title(),
-                        LocalDateTime.now().plusDays(1).withHour(19).withMinute(0),
-                        "Sat, Nov 14, 2026 • 7:00 PM", "Cinema 1", 250.00, 8,
-                        "Approved", List.of("B4", "C6", "D2", "D7", "E5")
-                ),
-                new CustomerContext.ScreeningItem(
-                        "SCR-103", movie.id(), movie.title(),
-                        LocalDateTime.now().plusDays(2).withHour(19).withMinute(0),
-                        "Sun, Nov 15, 2026 • 7:00 PM", "Cinema 3", 250.00, 0,
-                        "Approved", List.of()
-                )
-        );
-
-        // Keep only Approved + Future screenings
         List<CustomerContext.ScreeningItem> visible = new ArrayList<>();
-        LocalDateTime now = LocalDateTime.now();
-        for (CustomerContext.ScreeningItem item : candidates) {
-            if ("Approved".equalsIgnoreCase(item.status()) && item.showDateTime().isAfter(now)) {
-                visible.add(item);
-            }
+
+        if (context == null || context.getScreeningService() == null || movie == null) {
+            chosenScreening = null;
+            renderShowtimes(visible);
+            return;
+        }
+
+        List<Screening> screenings =
+                context.getScreeningService().getScreeningsForMovie(movie.id());
+
+        for (Screening screening : screenings) {
+            String screeningId = screening.getScreeningId();
+            List<String> reservedSeats =
+                    new ArrayList<>(seatService.getReservedSeatLabels(screeningId));
+            int seatsLeft = seatService.getAvailableSeatCount(screeningId);
+
+            visible.add(new CustomerContext.ScreeningItem(
+                    screeningId,
+                    screening.getMovieId(),
+                    movie.title(),
+                    screening.getShowDateTime(),
+                    screening.getFormattedDateTime(),
+                    screening.getCinemaHall(),
+                    screening.getPrice(),
+                    seatsLeft,
+                    screening.getStatus(),
+                    reservedSeats
+            ));
         }
 
         if (visible.size() == 1 && visible.get(0).seatsLeft() > 0) {
             chosenScreening = visible.get(0);
+        } else {
+            chosenScreening = null;
         }
 
         renderShowtimes(visible);

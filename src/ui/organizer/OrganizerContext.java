@@ -34,7 +34,11 @@ public class OrganizerContext {
         }
         this.movieService = movieService;
         this.screeningService = screeningService;
-        this.organizerId = (organizerId != null && !organizerId.trim().isEmpty()) ? organizerId.trim() : "ORG-001";
+        if (organizerId == null || organizerId.trim().isEmpty()) {
+            throw new IllegalArgumentException("Organizer ID is required.");
+        }
+
+        this.organizerId = organizerId.trim();
         this.organizer = organizer;
         this.onLogout = onLogout;
     }
@@ -90,8 +94,8 @@ public class OrganizerContext {
      * for standalone testing without touching shared Main.java or auth screens.
      */
     public static OrganizerContext createDemoContext() {
-        MovieService movieService = new MovieService();
-        ScreeningService screeningService = new ScreeningService();
+        MovieService movieService = new MovieService(null);
+        ScreeningService screeningService = new ScreeningService(null);
         String demoOrganizerId = "U-002";
         EventOrganizer demoOrganizer = new EventOrganizer(
                 demoOrganizerId, "Lance", "Organizer", "organizer@cinema.com", "demo", "Active"

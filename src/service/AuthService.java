@@ -81,6 +81,17 @@ public class AuthService {
         return currentUser;
     }
 
+    public static void refreshCurrentUser(User updatedUser) {
+        if (updatedUser == null || currentUser == null) {
+            return;
+        }
+
+        if (currentUser.getUserId() != null
+                && currentUser.getUserId().equals(updatedUser.getUserId())) {
+            currentUser = updatedUser;
+        }
+    }
+
     public static void logout() {
         currentUser = null;
     }

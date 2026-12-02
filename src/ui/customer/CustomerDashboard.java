@@ -5,6 +5,7 @@ import util.Theme;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.Locale;
 
 public class CustomerDashboard {
     private static final int WINDOW_WIDTH = 900;
@@ -62,7 +63,7 @@ public class CustomerDashboard {
         avatarButton.setPreferredSize(new Dimension(44, 44));
         avatarButton.setMinimumSize(new Dimension(44, 44));
         avatarButton.setMaximumSize(new Dimension(44, 44));
-        avatarButton.setText("Initials");
+        avatarButton.setText(getInitials(customerName));
         Theme.styleSecondaryButton(avatarButton);
 
         ticketsActiveButton.setText("Active tickets");
@@ -109,6 +110,22 @@ public class CustomerDashboard {
 
         // Bottom
         Theme.stylePrimaryButton(logoutButton);
+    }
+
+    private String getInitials(String fullName) {
+        if (fullName == null || fullName.isBlank()) {
+            return "C";
+        }
+
+        String[] parts = fullName.trim().split("\\s+");
+        String firstInitial = parts[0].substring(0, 1);
+
+        if (parts.length == 1) {
+            return firstInitial.toUpperCase(Locale.ROOT);
+        }
+
+        String lastInitial = parts[parts.length - 1].substring(0, 1);
+        return (firstInitial + lastInitial).toUpperCase(Locale.ROOT);
     }
 
     private void bindEvents() {
