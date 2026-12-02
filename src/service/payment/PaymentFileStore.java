@@ -6,6 +6,10 @@ import model.Seat;
 import model.Ticket;
 import service.SeatService;
 
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
+
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -139,9 +143,18 @@ public class PaymentFileStore {
             if (file.getParent() != null) {
                 Files.createDirectories(file.getParent());
             }
+
+            String prefix = "";
+            if (Files.exists(file) && Files.size(file) > 0) {
+                String existing = Files.readString(file, StandardCharsets.UTF_8);
+                if (!existing.endsWith("\n") && !existing.endsWith("\r")) {
+                    prefix = System.lineSeparator();
+                }
+            }
+
             Files.writeString(
                     file,
-                    line + System.lineSeparator(),
+                    prefix + line + System.lineSeparator(),
                     StandardCharsets.UTF_8,
                     StandardOpenOption.CREATE,
                     StandardOpenOption.APPEND
@@ -153,5 +166,124 @@ public class PaymentFileStore {
 
     static String safe(String value) {
         return value == null ? "" : value.replace("|", "");
+    }
+
+    public record StoredBooking(
+            String bookingId,
+            String customerId,
+            String screeningId,
+            List<String> seats,
+            String status,
+            double amount
+    ) {}
+
+    public List<StoredBooking> loadBookingsForCustomer(String customerId) {
+        if (customerId == null || customerId.isBlank()) {
+            return List.of();
+        }
+
+        Map<String, Double> amountsByBookingId = new HashMap<>();
+        for (String line : readLines(PAYMENTS_FILE)) {
+            String[] parts = line.split("\\|", -1);
+            if (parts.length >= 3) {
+                try {
+                    amountsByBookingId.put(parts[1], Double.parseDouble(parts[2]));
+                } catch (NumberFormatException ignored) {
+                    // Skip malformed payment rows.
+                }
+            }
+        }
+
+        List<StoredBooking> result = new ArrayList<>();
+        for (String line : readLines(BOOKINGS_FILE)) {
+            String[] parts = line.split("\\|", -1);
+            if (parts.length < 6 || !customerId.equals(parts[1])) {
+                continue;
+            }
+
+            List<String> seats = parts[3].isBlank()
+                    ? List.of()
+                    : Arrays.stream(parts[3].split(","))
+                    .map(String::trim)
+                    .filter(seat -> !seat.isEmpty())
+                    .toList();
+
+            result.add(new StoredBooking(
+                    parts[0],
+                    parts[1],
+                    parts[2],
+                    seats,
+                    parts[5],
+                    amountsByBookingId.getOrDefault(parts[0], 0.0)
+            ));
+        }
+
+        return result;
+    }
+
+    public synchronized void markBookingAndPaymentRefunded(String bookingId) {
+        List<String> bookingLines = readLines(BOOKINGS_FILE);
+        List<String> paymentLines = readLines(PAYMENTS_FILE);
+
+        updateStatus(
+                bookingLines,
+                bookingId,
+                0,  // booking ID column
+                5,  // booking status column
+                "Confirmed",
+                "Refunded",
+                "Booking"
+        );
+
+        updateStatus(
+                paymentLines,
+                bookingId,
+                1,  // booking ID column in payments file
+                4,  // payment status column
+                "Paid",
+                "Refunded",
+                "Payment"
+        );
+
+        writeLines(BOOKINGS_FILE, bookingLines);
+        writeLines(PAYMENTS_FILE, paymentLines);
+    }
+
+    private void updateStatus(
+            List<String> lines,
+            String bookingId,
+            int idColumn,
+            int statusColumn,
+            String expectedStatus,
+            String newStatus,
+            String recordType
+    ) {
+        for (int i = 0; i < lines.size(); i++) {
+            String[] parts = lines.get(i).split("\\|", -1);
+
+            if (parts.length <= statusColumn
+                    || !bookingId.equals(parts[idColumn])) {
+                continue;
+            }
+
+            if (newStatus.equalsIgnoreCase(parts[statusColumn])) {
+                return; // Already updated.
+            }
+
+            if (!expectedStatus.equalsIgnoreCase(parts[statusColumn])) {
+                throw new IllegalStateException(
+                        recordType + " is not in the expected status: "
+                                + parts[statusColumn]
+                );
+            }
+
+            parts[statusColumn] = newStatus;
+            lines.set(i, String.join("|", parts));
+            return;
+        }
+
+        throw new IllegalArgumentException(
+                recordType + " record not found for booking " + bookingId
+        );
     }
 }

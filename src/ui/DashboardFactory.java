@@ -16,9 +16,14 @@ import ui.organizer.OrganizerDashboard;
 import javax.swing.*;
 import java.awt.*;
 
+import service.RefundRequestService;
+import service.payment.PaymentFileStore;
+
 public class DashboardFactory {
     private static final MovieService MOVIE_SERVICE;
     private static final ScreeningService SCREENING_SERVICE;
+    private static final RefundRequestService REFUND_REQUEST_SERVICE =
+            new RefundRequestService();
 
     static {
         OrganizerContext oc = OrganizerContext.createDemoContext();
@@ -27,8 +32,13 @@ public class DashboardFactory {
     }
 
     public static JPanel createDashboard(User user){
-        if (user instanceof Admin){
-            return new AdminDashboard().getMainPanel();
+        if (user instanceof Admin admin) {
+            return new AdminDashboard(
+                    admin,
+                    SCREENING_SERVICE,
+                    REFUND_REQUEST_SERVICE,
+                    DashboardFactory::logoutToLogin
+            ).getMainPanel();
         } else if (user instanceof EventOrganizer organizer){
             OrganizerContext c = new OrganizerContext(MOVIE_SERVICE, SCREENING_SERVICE,
                     organizer.getUserId(), organizer, DashboardFactory::logoutToLogin);
@@ -43,6 +53,11 @@ public class DashboardFactory {
            if (customer.getBirthdate() != null) {
                cc.setBirthdate(customer.getBirthdate());
            }
+
+            cc.loadSavedBookings(
+                    new PaymentFileStore(),
+                    new RefundRequestService()
+            );
 
            JPanel panel = new CustomerDashboard(cc).getMainPanel();
            panel.setPreferredSize(new Dimension(900, 600));

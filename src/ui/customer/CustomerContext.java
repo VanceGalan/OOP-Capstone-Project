@@ -9,6 +9,12 @@ import java.time.Period;
 import java.util.ArrayList;
 import java.util.List;
 
+import model.Movie;
+import model.RefundRequest;
+import model.Screening;
+import service.RefundRequestService;
+import service.payment.PaymentFileStore;
+
 public class CustomerContext {
     public record MovieItem(
             String id,
@@ -72,6 +78,8 @@ public class CustomerContext {
         this.customerName = customerName;
         this.onLogout = onLogout;
     }
+
+
 
 
     public MovieService getMovieService() {
@@ -162,5 +170,62 @@ public class CustomerContext {
 
     public void addBooking(BookingItem item) {
         bookings.add(0, item);
+    }
+
+    public void loadSavedBookings(
+            PaymentFileStore paymentFileStore,
+            RefundRequestService refundRequestService
+    ) {
+        bookings.clear();
+
+        List<PaymentFileStore.StoredBooking> saved =
+                paymentFileStore.loadBookingsForCustomer(customerId);
+
+        // addBooking inserts at index 0, so iterate backwards to preserve file order.
+        for (int i = saved.size() - 1; i >= 0; i--) {
+            PaymentFileStore.StoredBooking row = saved.get(i);
+
+            Screening screening = screeningService == null
+                    ? null
+                    : screeningService.getScreeningById(row.screeningId());
+
+            Movie movie = screening == null || movieService == null
+                    ? null
+                    : movieService.getMovieById(screening.getMovieId());
+
+            String movieTitle = movie == null
+                    ? "Movie unavailable"
+                    : movie.getTitle();
+
+            String screeningSummary = screening == null
+                    ? "Screening unavailable"
+                    : screening.getFormattedDateTime()
+                    + " | "
+                    + (screening.getCinemaHall() == null
+                    ? "Hall unavailable"
+                    : screening.getCinemaHall());
+
+            String status = row.status();
+            RefundRequest request =
+                    refundRequestService.findByBookingId(row.bookingId());
+
+            if (request != null
+                    && RefundRequest.PENDING.equalsIgnoreCase(request.getStatus())) {
+                status = "Pending Refund";
+            } else if (request != null
+                    && RefundRequest.APPROVED.equalsIgnoreCase(request.getStatus())) {
+                status = "Refund Approved";
+            }
+
+            addBooking(new BookingItem(
+                    row.bookingId(),
+                    row.screeningId(),
+                    movieTitle,
+                    screeningSummary,
+                    row.seats(),
+                    row.amount(),
+                    status
+            ));
+        }
     }
 }
