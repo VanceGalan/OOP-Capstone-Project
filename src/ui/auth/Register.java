@@ -169,8 +169,12 @@ public class Register {
             errorLabel.setText("Please enter a valid email address.");
             return;
         }
-        if (password.length() < 8) {
-            errorLabel.setText("Password must be at least 8 characters.");
+        if (password.length() < AuthService.MIN_PASSWORD_LENGTH) {
+            errorLabel.setText(
+                    "Password must be at least "
+                            + AuthService.MIN_PASSWORD_LENGTH
+                            + " characters."
+            );
             return;
         }
         if (!termsCheckBox.isSelected()) {

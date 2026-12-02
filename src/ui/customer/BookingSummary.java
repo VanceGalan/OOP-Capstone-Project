@@ -12,16 +12,17 @@ import service.payment.CheckoutResult;
 import ui.payment.PaymentScreen;
 import ui.payment.TicketScreen;
 import util.Theme;
+import service.payment.CheckoutFacade;
 
 import javax.swing.*;
 import java.awt.*;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+//import java.util.regex.Matcher;
+//import java.util.regex.Pattern;
 
 public class BookingSummary {
-    private static final Pattern DURATION_PATTERN = Pattern.compile("(\\d+)\\s*min");
+    //private static final Pattern DURATION_PATTERN = Pattern.compile("(\\d+)\\s*min");
 
     private final JPanel mainPanel = new JPanel(new BorderLayout(0, 12));
     private final CustomerContext context;
@@ -51,10 +52,10 @@ public class BookingSummary {
                 context != null ? context.getSelectedScreening() : null;
         List<String> seats = context != null ? context.getSelectedSeats() : List.of();
 
-        String title = movie != null ? movie.title() : "Dune: Part Two";
+        String title = movie != null ? movie.title() : "No movie selected";
         String accent = movie != null ? movie.accentHex() : "#1E3A8A";
         String screeningText = formatScreeningText(screening);
-        double pricePerSeat = screening != null ? screening.price() : 250.00;
+        double pricePerSeat = screening != null ? screening.price() : 0.0;
         double subtotal = seats.size() * pricePerSeat;
 
         JPanel card = buildSummaryCard(title, accent, screeningText, seats, subtotal);
@@ -158,12 +159,14 @@ public class BookingSummary {
             return;
         }
 
-        CheckoutRequest request = buildCheckoutRequest(movieItem, screeningItem, seatLabels);
-        if (request.selectedSeats().isEmpty()) {
+        CheckoutRequest request;
+        try {
+            request = buildCheckoutRequest(movieItem, screeningItem, seatLabels);
+        } catch (IllegalStateException | IllegalArgumentException ex) {
             JOptionPane.showMessageDialog(
                     mainPanel,
-                    "Please go back and select at least one valid seat.",
-                    "No Seats Selected",
+                    ex.getMessage(),
+                    "Booking unavailable",
                     JOptionPane.WARNING_MESSAGE
             );
             return;
@@ -177,10 +180,16 @@ public class BookingSummary {
                 440
         );
 
+
         PaymentScreen paymentScreen = new PaymentScreen(
                 request,
                 onBackToSummary,
-                result -> handleCheckoutSuccess(frame, result, screeningText)
+                result -> handleCheckoutSuccess(frame, result, screeningText),
+                new CheckoutFacade(
+                        context.getMovieService(),
+                        context.getScreeningService(),
+                        seatService
+                )
         );
 
         showPackedScreen(
@@ -219,7 +228,8 @@ public class BookingSummary {
                 600
         );
 
-        TicketScreen ticketScreen = new TicketScreen(result, onBackToDashboard, true);
+        TicketScreen ticketScreen =
+                new TicketScreen(result, onBackToDashboard, true, true);
         showPackedScreen(
                 frame,
                 ticketScreen.getMainPanel(),
@@ -241,76 +251,70 @@ public class BookingSummary {
 
     private User resolveCustomer() {
         User loggedIn = AuthService.getCurrentUser();
-        if (loggedIn != null) {
-            return loggedIn;
+
+        if (!(loggedIn instanceof Customer customer)
+                || context == null
+                || !java.util.Objects.equals(
+                customer.getUserId(),
+                context.getCustomerId()
+        )) {
+            throw new IllegalStateException(
+                    "Your customer session is unavailable. Please log in again."
+            );
         }
 
-        String id = context != null && context.getCustomerId() != null
-                ? context.getCustomerId()
-                : "U-GUEST";
-        String fullName = context != null && context.getCustomerName() != null
-                ? context.getCustomerName().trim()
-                : "Guest Customer";
-        String[] nameParts = fullName.split("\\s+", 2);
-        String firstName = nameParts[0];
-        String lastName = nameParts.length > 1 ? nameParts[1] : "";
-
-        return new Customer(
-                id,
-                firstName,
-                lastName,
-                context != null ? context.getEmail() : "",
-                "",
-                context != null ? context.getBirthdate() : null,
-                "Active"
-        );
+        return customer;
     }
 
-    private Movie resolveMovie(CustomerContext.MovieItem movieItem) {
-        if (context != null && context.getMovieService() != null && movieItem != null) {
-            Movie found = context.getMovieService().getMovieById(movieItem.id());
-            if (found != null) {
-                return found;
-            }
+    private Movie resolveMovie(CustomerContext.MovieItem item) {
+        if (item == null || context == null || context.getMovieService() == null) {
+            throw new IllegalStateException(
+                    "Movie selection is missing. Return to Browse Movies."
+            );
         }
 
-        if (movieItem == null) {
-            return new Movie("MOV-001", "Dune: Part Two", "Sci-Fi", 120, "PG", "", "");
+        Movie movie = context.getMovieService().getMovieById(item.id());
+        if (movie == null) {
+            throw new IllegalStateException(
+                    "This movie is no longer available. Return to Browse Movies."
+            );
         }
-
-        return new Movie(
-                movieItem.id(),
-                movieItem.title(),
-                movieItem.genre(),
-                parseDurationMins(movieItem.meta()),
-                movieItem.rating(),
-                movieItem.synopsis(),
-                ""
-        );
+        return movie;
     }
 
-    private Screening resolveScreening(CustomerContext.ScreeningItem item, Movie movie) {
-        if (context != null && context.getScreeningService() != null && item != null) {
-            Screening found = context.getScreeningService().getScreeningById(item.screeningId());
-            if (found != null) {
-                return found;
-            }
+    private Screening resolveScreening(
+            CustomerContext.ScreeningItem item,
+            Movie movie
+    ) {
+        if (item == null || movie == null
+                || context == null || context.getScreeningService() == null) {
+            throw new IllegalStateException(
+                    "Screening selection is missing. Return to Movie Detail."
+            );
         }
 
-        LocalDateTime showTime = item != null && item.showDateTime() != null
-                ? item.showDateTime()
-                : LocalDateTime.now().plusDays(1);
-        return new Screening(
-                item != null ? item.screeningId() : "SCR-101",
-                movie.getMovieId(),
-                showTime,
-                item != null ? item.cinemaHall() : "Cinema 1",
-                item != null ? item.price() : 250.00,
-                item != null ? item.status() : "Approved"
-        );
+        Screening screening =
+                context.getScreeningService().getScreeningById(item.screeningId());
+
+        if (screening == null
+                || !java.util.Objects.equals(screening.getMovieId(), movie.getMovieId())) {
+            throw new IllegalStateException(
+                    "This screening is no longer available. Choose another showtime."
+            );
+        }
+
+        if (!service.ScreeningService.STATUS_APPROVED.equalsIgnoreCase(screening.getStatus())
+                || screening.getShowDateTime() == null
+                || !screening.getShowDateTime().isAfter(LocalDateTime.now())) {
+            throw new IllegalStateException(
+                    "This screening is no longer available. Choose another showtime."
+            );
+        }
+
+        return screening;
     }
 
-    private static int parseDurationMins(String meta) {
+    /*private static int parseDurationMins(String meta) {
         if (meta == null) {
             return 120;
         }
@@ -322,7 +326,7 @@ public class BookingSummary {
             }
         }
         return 120;
-    }
+    }*/
 
     private static String formatScreeningText(CustomerContext.ScreeningItem screening) {
         if (screening == null) {

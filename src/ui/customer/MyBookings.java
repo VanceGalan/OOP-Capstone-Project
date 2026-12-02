@@ -7,6 +7,9 @@ import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 import service.RefundRequestService; //added by Jup
+import service.payment.PaymentFileStore;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 public class MyBookings {
     private JPanel mainPanel;// = new JPanel(new BorderLayout(0, 10));
@@ -18,6 +21,7 @@ public class MyBookings {
     private final CustomerContext context;
 
     private final RefundRequestService refundRequestService = new RefundRequestService(); //added by Jup
+    private final PaymentFileStore paymentFileStore = new PaymentFileStore();
 
     public MyBookings(CustomerContext context) {
         this.context = context;
@@ -388,18 +392,71 @@ public class MyBookings {
     }
 
     private void showTicketDetails(CustomerContext.BookingItem booking) {
-        String seats = booking.seats() == null
+        if (booking == null) {
+            return;
+        }
+
+        PaymentFileStore.StoredTicket ticket =
+                paymentFileStore.findTicketByBookingId(booking.bookingId());
+
+        if (ticket == null) {
+            JOptionPane.showMessageDialog(
+                    mainPanel,
+                    "No saved ticket record was found for booking "
+                            + booking.bookingId() + ".",
+                    "Ticket Unavailable",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        String ticketId = ticket.ticketId();
+        if (ticketId == null || ticketId.isBlank()) {
+            JOptionPane.showMessageDialog(
+                    mainPanel,
+                    "The saved ticket record has no ticket ID.",
+                    "Ticket Unavailable",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        String safeId = ticketId.replaceAll("[^a-zA-Z0-9_-]", "_");
+        Path imagePath = Path.of("data", "saved_tickets", safeId + ".png");
+
+        if (Files.isRegularFile(imagePath)) {
+            JLabel imageLabel = new JLabel(new ImageIcon(imagePath.toString()));
+            JScrollPane imageScroll = new JScrollPane(imageLabel);
+            imageScroll.setPreferredSize(new Dimension(610, 560));
+
+            JOptionPane.showMessageDialog(
+                    mainPanel,
+                    imageScroll,
+                    "Ticket " + ticketId,
+                    JOptionPane.PLAIN_MESSAGE
+            );
+            return;
+        }
+
+        String seats = booking.seats() == null || booking.seats().isEmpty()
                 ? "N/A"
                 : String.join(", ", booking.seats());
 
+        String details = "Ticket ID: " + ticketId
+                + "\nBooking ID: " + ticket.bookingId()
+                + "\nMovie: " + booking.movieTitle()
+                + "\n" + booking.screeningSummary()
+                + "\nSeats: " + seats
+                + "\nHall: " + ticket.cinemaHall()
+                + "\nIssued: " + ticket.issuedAt()
+                + "\nQR value: " + ticket.qrCode()
+                + "\nTotal: ₱" + String.format("%.2f", booking.totalAmount())
+                + "\n\nTicket image is unavailable; showing the saved ticket record.";
+
         JOptionPane.showMessageDialog(
                 mainPanel,
-                "Booking: " + booking.bookingId()
-                        + "\nMovie: " + booking.movieTitle()
-                        + "\n" + booking.screeningSummary()
-                        + "\nSeats: " + seats
-                        + "\nTotal: ₱" + String.format("%.2f", booking.totalAmount()),
-                "Ticket Details",
+                details,
+                "Ticket " + ticketId,
                 JOptionPane.INFORMATION_MESSAGE
         );
     }

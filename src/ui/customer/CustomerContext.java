@@ -25,7 +25,8 @@ public class CustomerContext {
             String nextShowtime,
             int showtimeCount,
             String synopsis,
-            String accentHex
+            String accentHex,
+            String posterPath
     ) {}
 
     public record ScreeningItem(
@@ -214,7 +215,7 @@ public class CustomerContext {
                 status = "Pending Refund";
             } else if (request != null
                     && RefundRequest.APPROVED.equalsIgnoreCase(request.getStatus())) {
-                status = "Refund Approved";
+                status = "Refunded";
             }
 
             addBooking(new BookingItem(

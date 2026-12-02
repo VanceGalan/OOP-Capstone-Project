@@ -22,10 +22,6 @@ public class OrganizerDashboard {
 
     private final OrganizerContext context;
 
-    public OrganizerDashboard() {
-        this(OrganizerContext.createDemoContext());
-    }
-
     public OrganizerDashboard(OrganizerContext context) {
         this.context = context;
         initComponents();

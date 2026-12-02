@@ -82,6 +82,31 @@ public class PaymentFileStore {
         ));
     }
 
+    public StoredTicket findTicketByBookingId(String bookingId) {
+        if (bookingId == null || bookingId.isBlank()) {
+            return null;
+        }
+
+        for (String line : readLines(TICKETS_FILE)) {
+            String[] parts = line.split("\\|", -1);
+            if (parts.length < 5) {
+                continue;
+            }
+
+            if (bookingId.trim().equals(parts[1].trim())) {
+                return new StoredTicket(
+                        parts[0].trim(),
+                        parts[1].trim(),
+                        parts[2].trim(),
+                        parts[3].trim(),
+                        parts[4].trim()
+                );
+            }
+        }
+
+        return null;
+    }
+
     public void saveReservedSeats(List<Seat> seats) {
         seatService.reserveSeats(seats);
     }
@@ -175,6 +200,14 @@ public class PaymentFileStore {
             List<String> seats,
             String status,
             double amount
+    ) {}
+
+    public record StoredTicket(
+            String ticketId,
+            String bookingId,
+            String qrCode,
+            String cinemaHall,
+            String issuedAt
     ) {}
 
     public List<StoredBooking> loadBookingsForCustomer(String customerId) {

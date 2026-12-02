@@ -9,7 +9,6 @@ public class Main {
 
         SwingUtilities.invokeLater(() -> {
             Login login = new Login();
-
             JFrame frame = new JFrame("Movie Ticket Booking System - Login");
             frame.setContentPane(login.getMainPanel());
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);

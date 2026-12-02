@@ -1,17 +1,12 @@
 package ui.organizer;
 
 import model.EventOrganizer;
-import model.Movie;
-import model.Screening;
 import service.MovieService;
 import service.ScreeningService;
 import ui.auth.Login;
 
 import javax.swing.*;
 import java.awt.*;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
 
 /**
  * Shared dependency and navigation context passed across Organizer screens
@@ -34,7 +29,11 @@ public class OrganizerContext {
         }
         this.movieService = movieService;
         this.screeningService = screeningService;
-        this.organizerId = (organizerId != null && !organizerId.trim().isEmpty()) ? organizerId.trim() : "ORG-001";
+        if (organizerId == null || organizerId.trim().isEmpty()) {
+            throw new IllegalArgumentException("Organizer ID is required.");
+        }
+
+        this.organizerId = organizerId.trim();
         this.organizer = organizer;
         this.onLogout = onLogout;
     }
@@ -83,103 +82,5 @@ public class OrganizerContext {
             frame.revalidate();
             frame.repaint();
         }
-    }
-
-    /**
-     * Creates a ready-to-preview context with realistic in-memory sample data
-     * for standalone testing without touching shared Main.java or auth screens.
-     */
-    public static OrganizerContext createDemoContext() {
-        MovieService movieService = new MovieService();
-        ScreeningService screeningService = new ScreeningService();
-        String demoOrganizerId = "U-002";
-        EventOrganizer demoOrganizer = new EventOrganizer(
-                demoOrganizerId, "Lance", "Organizer", "organizer@cinema.com", "demo", "Active"
-        );
-
-        Movie dune = new Movie(
-                "MOV-001",
-                "Dune: Part Two",
-                "Sci-Fi",
-                166,
-                "PG-13",
-                "Paul Atreides unites with the Fremen across Arrakis to face House Harkonnen.",
-                ""
-        );
-        Movie river = new Movie(
-                "MOV-002",
-                "River Festival",
-                "Drama",
-                110,
-                "PG",
-                "A small riverside town prepares its annual lantern celebration amid quiet secrets.",
-                ""
-        );
-        Movie manila = new Movie(
-                "MOV-003",
-                "Old Manila",
-                "Drama",
-                124,
-                "R-13",
-                "An archivist uncovers letters hidden inside a restored Intramuros theater.",
-                ""
-        );
-        if (movieService.getMovieCount() == 0) {
-            movieService.addMovie(dune);
-            movieService.addMovie(river);
-            movieService.addMovie(manila);
-        }
-
-        if (screeningService.getAllScreenings().isEmpty()) {
-            LocalDate baseDate = LocalDate.now().plusDays(3);
-            if (movieService.movieExists(dune.getMovieId())) {
-                screeningService.seedScreening(new Screening(
-                        "SCR-001",
-                        dune.getMovieId(),
-                        LocalDateTime.of(baseDate, LocalTime.of(19, 0)),
-                        "Hall 1",
-                        320.00,
-                        ScreeningService.STATUS_APPROVED,
-                        demoOrganizerId,
-                        null
-                ));
-                screeningService.seedScreening(new Screening(
-                        "SCR-002",
-                        dune.getMovieId(),
-                        LocalDateTime.of(baseDate.plusDays(1), LocalTime.of(21, 30)),
-                        "Hall 2",
-                        350.00,
-                        ScreeningService.STATUS_PENDING,
-                        demoOrganizerId,
-                        null
-                ));
-            }
-            if (movieService.movieExists(river.getMovieId())) {
-                screeningService.seedScreening(new Screening(
-                        "SCR-003",
-                        river.getMovieId(),
-                        LocalDateTime.of(baseDate.plusDays(2), LocalTime.of(16, 30)),
-                        "Hall 2",
-                        280.00,
-                        ScreeningService.STATUS_PENDING,
-                        demoOrganizerId,
-                        null
-                ));
-            }
-            if (movieService.movieExists(manila.getMovieId())) {
-                screeningService.seedScreening(new Screening(
-                        "SCR-004",
-                        manila.getMovieId(),
-                        LocalDateTime.of(baseDate.plusDays(2), LocalTime.of(19, 0)),
-                        "Hall 3",
-                        260.00,
-                        ScreeningService.STATUS_REJECTED,
-                        demoOrganizerId,
-                        "Hall 3 has scheduled maintenance at 7:00 PM. Please move to Hall 1 or another time."
-                ));
-            }
-        }
-
-        return new OrganizerContext(movieService, screeningService, demoOrganizerId, demoOrganizer, null);
     }
 }

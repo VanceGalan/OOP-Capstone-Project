@@ -31,12 +31,6 @@ public class Ticket {
         return qrCode;
     }
 
-    public boolean validateTicket() {
-        return ticketId != null && !ticketId.isBlank()
-                && bookingId != null && !bookingId.isBlank()
-                && qrCode != null && !qrCode.isBlank();
-    }
-
     public void saveTicketToFile() {
         String safeId = (ticketId == null || ticketId.isBlank()) ? "TICKET" : ticketId.replaceAll("[^a-zA-Z0-9_-]", "_");
         Path dir = Paths.get("data", "saved_tickets");

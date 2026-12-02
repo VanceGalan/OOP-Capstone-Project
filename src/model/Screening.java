@@ -1,7 +1,7 @@
 package model;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-public class Screening implements Manageable{
+public class Screening {
     private String screeningId;
     private String movieId;
     private LocalDateTime showDateTime; // Format: Sat, Nov 14, 2026 • 7:00 PM
@@ -98,18 +98,4 @@ public class Screening implements Manageable{
         this.rejectionReason = rejectionReason;
     }
 
-    @Override
-    public void create() {
-
-    }
-
-    @Override
-    public void update() {
-
-    }
-
-    @Override
-    public void delete() {
-
-    }
 }

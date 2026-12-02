@@ -1,5 +1,5 @@
 package model;
-public class Movie implements Manageable{
+public class Movie {
     private String movieId;
     private String title;
     private String genre;
@@ -72,19 +72,5 @@ public class Movie implements Manageable{
         this.poster = poster;
     }
 
-    @Override
-    public void create() {
-
-    }
-
-    @Override
-    public void update() {
-
-    }
-
-    @Override
-    public void delete() {
-
-    }
 
 }

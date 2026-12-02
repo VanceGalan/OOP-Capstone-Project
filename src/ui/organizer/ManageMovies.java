@@ -32,10 +32,6 @@ public class ManageMovies {
     private final OrganizerContext context;
     private Movie pendingDeleteMovie;
 
-    public ManageMovies() {
-        this(OrganizerContext.createDemoContext());
-    }
-
     public ManageMovies(OrganizerContext context) {
         this.context = context;
         initComponents();

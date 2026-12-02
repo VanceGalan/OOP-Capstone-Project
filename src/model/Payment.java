@@ -28,12 +28,7 @@ public class Payment implements Payable {
 
     @Override
     public boolean refundPay() {
-        if(!"Paid".equalsIgnoreCase(this.status)){
-            return false;
-        }
-
-        this.status = "Refunded";
-        return true;
+        return false;
     }
 
     public String getPaymentId() {

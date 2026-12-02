@@ -3,14 +3,14 @@ package model;
 import java.time.Period;
 import java.time.LocalDate;
 
-public abstract class User implements Authenticatable {
-    String userId;
-    String firstName;
-    String lastName;
-    String email;
-    String passwordHash;
-    LocalDate birthdate;
-    String status;
+public abstract class User {
+    private String userId;
+    private String firstName;
+    private String lastName;
+    private String email;
+    private String passwordHash;
+    private LocalDate birthdate;
+    private String status;
 
     //------------------------Constructor
 
@@ -96,16 +96,4 @@ public abstract class User implements Authenticatable {
         return Period.between(birthdate, LocalDate.now()).getYears();
     }
 
-    //----------------------------Methods
-    @Override
-    public boolean login() {
-        return true; // not final
-    }
-
-    @Override
-    public void logout() {
-
-    }
-
-    public abstract void showRoleMenu();
 }
