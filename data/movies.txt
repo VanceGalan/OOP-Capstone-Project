@@ -1,2 +1,5 @@
-MOV-001|Godzilla: Minus One|Sci-Fi|166|PG||
-MOV-002|Star War Starfighter|Sci-Fi|166|PG-13||
+MOV-001|Godzilla: Minus One|Sci-Fi|166|PG||C:\Users\Administrator\Downloads\Godzilla_minus_one.jpg
+MOV-002|She's dating the Gangster|Romance|143|PG||C:\Users\Administrator\Downloads\gangster.jpg
+MOV-003|Central Intelligence|Comedy|123|PG||
+MOV-004|Avengers: Dooms Day|Sci-Fi|200|PG||
+MOV-005|Star War Starfighter|Sci-Fi|166|PG||

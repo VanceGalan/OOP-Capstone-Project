@@ -49,8 +49,8 @@ public class CustomerContext {
     private final ScreeningService screeningService;
     private final String customerId;
     private String customerName;
-    private String email = "juan@example.com";
-    private LocalDate birthdate = LocalDate.of(2002, 3, 10);
+    private String email;
+    private LocalDate birthdate;
     private final String role = "Customer";
     private final Runnable onLogout;
 
@@ -71,29 +71,8 @@ public class CustomerContext {
         this.customerId = customerId;
         this.customerName = customerName;
         this.onLogout = onLogout;
-//        seedSampleBookings();
     }
 
-//    private void seedSampleBookings() {
-//        bookings.add(new BookingItem(
-//                "BK-1001",
-//                "SCR-101",
-//                "The Last Jeepney",
-//                "Sat, Nov 14, 2026 • 7:00 PM | Cinema 1",
-//                List.of("A1", "A2"),
-//                500.00,
-//                "Confirmed"
-//        ));
-//        bookings.add(new BookingItem(
-//                "BK-1002",
-//                "SCR-102",
-//                "Dune: Part Two",
-//                "Sat, Nov 14, 2026 • 7:00 PM | Cinema 1",
-//                List.of("C3"),
-//                250.00,
-//                "Confirmed"
-//        ));
-//    }
 
     public MovieService getMovieService() {
         return movieService;
