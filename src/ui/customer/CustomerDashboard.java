@@ -59,11 +59,12 @@ public class CustomerDashboard {
 
         avatarButton.putClientProperty("FlatLaf.style", "arc: 999; background: #FFFFFF; foreground: #4F46E5");
 //        avatarButton.putClientProperty("FlatLaf.style", "arc: 999");
-        avatarButton.setPreferredSize(new Dimension(44, 44));
-        avatarButton.setMinimumSize(new Dimension(44, 44));
-        avatarButton.setMaximumSize(new Dimension(44, 44));
-        avatarButton.setText("Initials");
+        avatarButton.setPreferredSize(new Dimension(80, 80));
+        avatarButton.setMinimumSize(new Dimension(80, 80));
+        avatarButton.setMaximumSize(new Dimension(80, 80));
+        avatarButton.setText(extractInitials(customerName));
         Theme.styleSecondaryButton(avatarButton);
+        avatarButton.setFont(Theme.HEADING);
 
         ticketsActiveButton.setText("Active tickets");
         ticketsActiveButton.putClientProperty("FlatLaf.style", "arc: 999; background: #FFFFFF; foreground: #4F46E5");
@@ -137,6 +138,19 @@ public class CustomerDashboard {
                 }
             });
         }
+    }
+
+    private String extractInitials(String name) {
+        if (name == null || name.isBlank()) {
+            return "U";
+        }
+        String[] parts = name.trim().split("\\s+");
+        if (parts.length == 1) {
+            return parts[0].substring(0, 1).toUpperCase();
+        }
+        String firstInitial = parts[0].substring(0, 1).toUpperCase();
+        String lastInitial = parts[parts.length - 1].substring(0, 1).toUpperCase();
+        return firstInitial + lastInitial;
     }
 
     private void styleCard(JButton button, String title, String description) {
