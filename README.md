@@ -12,25 +12,63 @@ Checkout creates booking, payment, ticket, and seat records. The project uses lo
 
 The full source-derived diagram is in [UML.md](UML.md).
 
-## Demo Account Credentials
+## How to Clone and Run the Project in IntelliJ IDEA
 
-The following default accounts are provided for demonstration and testing purposes.
+### 1. Clone the GitHub Repository
 
-### Administrator Account
+1. Open **IntelliJ IDEA**.
+2. On the Welcome Screen, click **Get from VCS**.
+   - If you already have a project open, select **File → New → Project from Version Control**.
+3. Select **Git** as the version control system.
+4. Copy the repository URL:
 
-| Field | Credentials |
-| --- | --- |
-| Email | `admin@cinema.com` |
-| Password | `admin1234` |
-| Role | Administrator |
+   ```text
+   https://github.com/VanceGalan/OOP-Capstone-Project.git
+   ```
 
-### Event Organizer Account
+5. Paste the URL into the **URL** field.
+6. Choose the directory where you want to save the project.
+7. Click **Clone**.
+8. If IntelliJ IDEA asks whether you trust the project, select **Trust Project**.
+9. Wait for IntelliJ IDEA to finish cloning and opening the repository.
 
-| Field | Credentials |
-| --- | --- |
-| Email | `organizer@cinema.com` |
-| Password | `organizer1234` |
-| Role | Event Organizer |
+### 2. Configure the Project SDK
+
+1. In IntelliJ IDEA, open **File → Project Structure**.
+2. Select **Project** from the sidebar.
+3. Under **SDK**, select an installed JDK compatible with the project.
+4. If no JDK is available, click **Add SDK → Download JDK** and install one.
+5. Click **Apply**, then **OK**.
+
+### 3. Check the Project Dependencies
+
+1. In the Project panel, locate the `lib` folder.
+2. Make sure `flatlaf-3.8.jar` is present.
+3. If IntelliJ IDEA does not automatically recognize the library:
+   - Open **File → Project Structure → Libraries**.
+   - Click **+ → Java**.
+   - Select `lib/flatlaf-3.8.jar`.
+   - Apply the changes.
+
+### 4. Run the Application
+
+1. In the Project panel, expand the `src` folder.
+2. Locate and open `Main.java`.
+3. Find the `main()` method.
+4. Right-click inside the editor.
+5. Select **Run 'Main.main()'**.
+6. Wait for the Movie Ticket Booking System login window to appear.
+
+**Important:** Always run the application using `Main.java`, which serves as the main entry point of the system.
+
+### 5. Log In Using a Demo Account
+
+Use the following default accounts to explore the application.
+
+| Role | Email | Password |
+|---|---|---|
+| Administrator | `admin@cinema.com` | `admin1234` |
+| Event Organizer | `organizer@cinema.com` | `organizer1234` |
 
 **Notes:**
 - Use the Administrator account to explore user management, screening approvals, and refund management.
@@ -61,14 +99,19 @@ OOP-Capstone-Project/
 └── UML.md
 ```
 
+## Group Information
+
+**Section:** F2  
+**Group:** Group A
+
 ## Group Members
 
-| Member | Project area listed in the repository |
-| --- | --- |
-| Shima | Authentication, payment, and ticket screens |
-| Vance | Customer screens |
-| Lance | Organizer screens |
-| Jup | Admin screens |
+| No. | Complete Name |
+|---:|---|
+| 1 | Gabriel Kazuki Shima |
+| 2 | Vance Menard Galan |
+| 3 | Lance Drake Hom ecillo |
+| 4 | Jupiter Baliguat |
 
 ## Four OOP Principles
 
@@ -107,7 +150,7 @@ There are no project-specific exception classes. The code creates, throws, catch
 The application reads and writes UTF-8 text files relative to the process working directory. Most files contain one record per line, with fields separated by `|`.
 
 | Path | Class(es) | Stored fields |
-| --- | --- | --- |
+|---|---|---|
 | `data/users.txt` | `AuthService` | user ID, role, name, email, SHA-256 password hash, birthdate, status |
 | `data/movies.txt` | `MovieFileStore` | movie ID, title, genre, duration, rating, description, poster path |
 | `data/screenings.txt` | `ScreeningFileStore` | screening ID, movie ID, date/time, hall, price, status, organizer ID, rejection reason |
@@ -137,7 +180,7 @@ The customer flow connects movie browsing and details to seat selection, booking
 ## Rubric Check and Items to Consider
 
 | Rubric item | Current source evidence |
-| --- | --- |
+|---|---|
 | Classes and objects | Implemented across model, service, and Swing UI types. |
 | Class diagram | [UML.md](UML.md) lists the named source types, fields, methods, inheritance, implementations, object-field associations, and ID-based relationships. |
 | Four OOP principles | Examples are identified above. |
