@@ -299,6 +299,14 @@ public class MyProfile {
                 showError("All password fields are required.");
                 return;
             }
+            if (newP.length() < AuthService.MIN_PASSWORD_LENGTH) {
+                showError(
+                        "New password must be at least "
+                                + AuthService.MIN_PASSWORD_LENGTH
+                                + " characters."
+                );
+                return;
+            }
             if (!newP.equals(confP)) {
                 showError("New password and confirmation do not match.");
                 return;

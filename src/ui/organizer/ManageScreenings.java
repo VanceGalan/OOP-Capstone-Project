@@ -33,9 +33,9 @@ public class ManageScreenings {
 
     private final OrganizerContext context;
 
-    public ManageScreenings() {
+    /*public ManageScreenings() {
         this(OrganizerContext.createDemoContext());
-    }
+    }*/
 
     public ManageScreenings(OrganizerContext context) {
         this.context = context;

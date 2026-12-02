@@ -4,6 +4,7 @@ import model.Admin;
 import service.MovieService;
 import service.RefundRequestService;
 import service.ScreeningService;
+import ui.organizer.OrganizerThemeHelper;
 import util.Theme;
 
 import javax.swing.*;
@@ -52,6 +53,13 @@ public class AdminDashboard {
         this.refundRequestService = refundRequestService;
         this.onLogout = onLogout;
 
+        OrganizerThemeHelper.styleSecondaryButton(logoutButton, false);
+        logoutButton.setPreferredSize(new Dimension(130, 34));
+
+        styleActionButton(card1OpenButton);
+        styleActionButton(card2OpenButton);
+        styleActionButton(card3OpenButton);
+
         String firstName = admin.getFirstName();
         greetingLabel.setText(
                 firstName == null || firstName.isBlank()
@@ -70,6 +78,24 @@ public class AdminDashboard {
                 this.onLogout.run();
             }
         });
+    }
+
+    private void styleActionButton(JButton button) {
+        button.setBackground(Theme.CARD);
+        button.setForeground(Theme.PRIMARY);
+        button.setFont(Theme.BODY.deriveFont(Font.BOLD));
+        button.setFocusPainted(false);
+        button.setBorderPainted(false);
+        button.setContentAreaFilled(true);
+        button.setOpaque(true);
+        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        button.putClientProperty(
+                "FlatLaf.style",
+                "arc: 8; hoverBackground: "
+                        + OrganizerThemeHelper.toHex(
+                                OrganizerThemeHelper.tint(Theme.PRIMARY, 0.94)
+                        )
+        );
     }
 
     private void refreshSummary() {

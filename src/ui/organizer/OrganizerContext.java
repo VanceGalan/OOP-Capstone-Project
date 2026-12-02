@@ -1,17 +1,12 @@
 package ui.organizer;
 
 import model.EventOrganizer;
-import model.Movie;
-import model.Screening;
 import service.MovieService;
 import service.ScreeningService;
 import ui.auth.Login;
 
 import javax.swing.*;
 import java.awt.*;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
 
 /**
  * Shared dependency and navigation context passed across Organizer screens
@@ -93,7 +88,7 @@ public class OrganizerContext {
      * Creates a ready-to-preview context with realistic in-memory sample data
      * for standalone testing without touching shared Main.java or auth screens.
      */
-    public static OrganizerContext createDemoContext() {
+    /*public static OrganizerContext createDemoContext() {
         MovieService movieService = new MovieService(null);
         ScreeningService screeningService = new ScreeningService(null);
         String demoOrganizerId = "U-002";
@@ -185,5 +180,5 @@ public class OrganizerContext {
         }
 
         return new OrganizerContext(movieService, screeningService, demoOrganizerId, demoOrganizer, null);
-    }
+    }*/
 }

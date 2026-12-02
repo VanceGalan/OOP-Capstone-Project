@@ -89,13 +89,13 @@ public class PaymentScreen {
     private double orderAnimProgress;
     private int orderFullHeight;
 
-    public PaymentScreen() {
+    /*public PaymentScreen() {
         this(createDemoRequest(), null, null);
-    }
+    }*/
 
-    public PaymentScreen(CheckoutRequest request) {
+    /*public PaymentScreen(CheckoutRequest request) {
         this(request, null, null);
-    }
+    }*/
 
     /*public PaymentScreen(CheckoutRequest request, Runnable onBack, Consumer<CheckoutResult> onCheckoutSuccess) {
         this.request = request == null ? createDemoRequest() : request;
@@ -108,13 +108,13 @@ public class PaymentScreen {
         wireActions();
     }
 */
-    public PaymentScreen(
+    /*public PaymentScreen(
             CheckoutRequest request,
             Runnable onBack,
             Consumer<CheckoutResult> onCheckoutSuccess
     ) {
         this(request, onBack, onCheckoutSuccess, new CheckoutFacade());
-    }
+    }*/
 
     public PaymentScreen(
             CheckoutRequest request,
@@ -122,10 +122,15 @@ public class PaymentScreen {
             Consumer<CheckoutResult> onCheckoutSuccess,
             CheckoutFacade checkoutFacade
     ) {
-        this.request = request == null ? createDemoRequest() : request;
-        this.checkoutFacade = checkoutFacade == null
-                ? new CheckoutFacade()
-                : checkoutFacade;
+        if (request == null) {
+            throw new IllegalArgumentException("Checkout request is required.");
+        }
+        if (checkoutFacade == null) {
+            throw new IllegalArgumentException("Checkout facade is required.");
+        }
+
+        this.request = request;
+        this.checkoutFacade = checkoutFacade;
         this.onBack = onBack;
         this.onCheckoutSuccess = onCheckoutSuccess;
 
@@ -428,7 +433,7 @@ public class PaymentScreen {
         }
     }
 
-    private static CheckoutRequest createDemoRequest() {
+    /*private static CheckoutRequest createDemoRequest() {
         User current = AuthService.getCurrentUser();
         if (current == null) {
             current = new Customer(
@@ -463,13 +468,13 @@ public class PaymentScreen {
                 new Seat("SEAT-E6", screening.getScreeningId(), 'E', 6, false)
         );
         return new CheckoutRequest(current, movie, screening, seats);
-    }
+    }*/
 
     public JPanel getMainPanel() {
         return mainPanel;
     }
 
-    public static void main(String[] args) {
+    /*public static void main(String[] args) {
         Theme.applyTheme();
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame("Movie Ticket Booking System - Payment");
@@ -479,7 +484,7 @@ public class PaymentScreen {
             frame.setLocationRelativeTo(null);
             frame.setVisible(true);
         });
-    }
+    }*/
 
 
 }

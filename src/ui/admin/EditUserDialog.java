@@ -96,7 +96,9 @@ public class EditUserDialog extends JDialog {
         buttonCancel.addActionListener(e -> dispose());
 
         resetBtn.addActionListener(e -> {
-            if (tempPassField.getPassword().length == 0) {
+            char[] password = tempPassField.getPassword();
+
+            if (password.length == 0) {
                 JOptionPane.showMessageDialog(
                         this,
                         "Enter a temporary password first.",
@@ -105,6 +107,20 @@ public class EditUserDialog extends JDialog {
                 );
                 return;
             }
+
+            if (password.length < AuthService.MIN_PASSWORD_LENGTH) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Temporary password must be at least "
+                                + AuthService.MIN_PASSWORD_LENGTH
+                                + " characters.",
+                        "Password Required",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+
+
 
             resetPasswordRequested = true;
             JOptionPane.showMessageDialog(
@@ -155,8 +171,12 @@ public class EditUserDialog extends JDialog {
         String passwordHash = originalUser.getPasswordHash();
         if (resetPasswordRequested) {
             char[] password = tempPassField.getPassword();
-            if (password.length == 0) {
-                showError("Enter a temporary password.");
+            if (password.length < AuthService.MIN_PASSWORD_LENGTH) {
+                showError(password.length == 0
+                        ? "Enter a temporary password."
+                        : "Temporary password must be at least "
+                        + AuthService.MIN_PASSWORD_LENGTH
+                        + " characters.");
                 return;
             }
             passwordHash = AuthService.hashPassword(new String(password));

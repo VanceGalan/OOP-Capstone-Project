@@ -1,2 +1,1 @@
-RR-001|BK-001|U-006|1925.00|Approved|Customer requested booking cancellation|2026-12-02T12:05:50.672379
-RR-002|BK-002|U-006|1375.00|Pending|Customer requested booking cancellation|2026-12-02T19:51:12.730561
+RR-001|BK-001|U-003|4830.00|Approved|Customer requested booking cancellation|2026-12-02T21:01:44.075013

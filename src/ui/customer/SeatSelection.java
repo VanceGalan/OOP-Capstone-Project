@@ -427,7 +427,7 @@ public class SeatSelection {
         return new ImageIcon(img);
     }
 
-    public static void main(String[] args) {
+    /*public static void main(String[] args) {
         Theme.applyTheme();
         SwingUtilities.invokeLater(() -> {
             CustomerContext demoContext = createDemoContext();
@@ -455,5 +455,5 @@ public class SeatSelection {
                 List.of()
         ));
         return demo;
-    }
+    }*/
 }

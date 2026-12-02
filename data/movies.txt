@@ -1,2 +1,1 @@
-MOV-001|Godzilla: Minus One|Sci-Fi|166|PG||data/posters/Godzilla_minus_one.jpg
-MOV-002|She's dating the Gangster|Romance|143|PG||data/posters/gangster.jpg
+MOV-001|The Godfather|Crime|175|R-16|The Godfather follows the powerful Corleone crime family, led by patriarch Don Vito Corleone. As rival organizations threaten their empire, his youngest son Michael becomes increasingly involved in the family's criminal operations. A gripping story of loyalty, betrayal, power, and family set in the world of organized crime.|/Users/jupiterbaliguat/Downloads/the_godfather.jpeg

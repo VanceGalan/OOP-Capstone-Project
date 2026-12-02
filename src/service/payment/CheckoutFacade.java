@@ -1,66 +1,49 @@
 package service.payment;
 
 import model.Booking;
+import model.Movie;
 import model.Payment;
+import model.Screening;
 import model.Seat;
 import model.Ticket;
+import service.MovieService;
+import service.ScreeningService;
 import service.SeatService;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
-
-import model.Movie;
-import model.Screening;
-import service.MovieService;
-import service.ScreeningService;
-
-import java.time.LocalDateTime;
 import java.util.Objects;
+import java.util.Set;
 
 public class CheckoutFacade {
     private final PaymentFileStore fileStore;
     private final SeatService seatService;
-
     private final MovieService movieService;
     private final ScreeningService screeningService;
-
-    public CheckoutFacade() {
-        this(new PaymentFileStore(), new SeatService(), null, null);
-    }
-
-    public CheckoutFacade(PaymentFileStore fileStore) {
-        this(fileStore, new SeatService(), null, null);
-    }
-
-    public CheckoutFacade(PaymentFileStore fileStore, SeatService seatService) {
-        this(fileStore, seatService, null, null);
-    }
 
     public CheckoutFacade(
             MovieService movieService,
             ScreeningService screeningService,
             SeatService seatService
     ) {
-        this(new PaymentFileStore(seatService), seatService, movieService, screeningService);
-    }
+        if (movieService == null || screeningService == null) {
+            throw new IllegalArgumentException(
+                    "MovieService and ScreeningService are required."
+            );
+        }
 
-    private CheckoutFacade(
-            PaymentFileStore fileStore,
-            SeatService seatService,
-            MovieService movieService,
-            ScreeningService screeningService
-    ) {
-        this.seatService = seatService == null ? new SeatService() : seatService;
-        this.fileStore = fileStore == null
-                ? new PaymentFileStore(this.seatService)
-                : fileStore;
         this.movieService = movieService;
         this.screeningService = screeningService;
+        this.seatService = seatService == null ? new SeatService() : seatService;
+        this.fileStore = new PaymentFileStore(this.seatService);
     }
 
-    public CheckoutResult completeCheckout(CheckoutRequest request, PaymentStrategy strategy) {
+    public CheckoutResult completeCheckout(
+            CheckoutRequest request,
+            PaymentStrategy strategy
+    ) {
         validateRequest(request, strategy);
         validateCurrentCatalog(request);
         validateSeatsAvailable(request);
@@ -73,7 +56,10 @@ public class CheckoutFacade {
         return finalizeCheckout(request, strategy, totalAmount);
     }
 
-    private void validateRequest(CheckoutRequest request, PaymentStrategy strategy) {
+    private void validateRequest(
+            CheckoutRequest request,
+            PaymentStrategy strategy
+    ) {
         if (request == null
                 || request.customer() == null
                 || request.movie() == null
@@ -81,10 +67,14 @@ public class CheckoutFacade {
             throw new IllegalArgumentException("Incomplete booking details.");
         }
         if (request.selectedSeats().isEmpty()) {
-            throw new IllegalArgumentException("At least one seat must be selected.");
+            throw new IllegalArgumentException(
+                    "At least one seat must be selected."
+            );
         }
         if (strategy == null) {
-            throw new IllegalArgumentException("Please select a payment method.");
+            throw new IllegalArgumentException(
+                    "Please select a payment method."
+            );
         }
     }
 
@@ -94,7 +84,9 @@ public class CheckoutFacade {
 
         for (Seat seat : request.selectedSeats()) {
             if (seat == null) {
-                throw new IllegalArgumentException("Selected seat cannot be empty.");
+                throw new IllegalArgumentException(
+                        "Selected seat cannot be empty."
+                );
             }
 
             String label = SeatService.normalizeLabel(seat.getSeatLabel());
@@ -106,21 +98,26 @@ public class CheckoutFacade {
                 );
             }
             if (!seenLabels.add(label)) {
-                throw new IllegalArgumentException("Duplicate seat selected: " + label);
+                throw new IllegalArgumentException(
+                        "Duplicate seat selected: " + label
+                );
             }
             if (seat.isReserved()) {
-                throw new IllegalArgumentException("Seat " + label + " is already reserved.");
+                throw new IllegalArgumentException(
+                        "Seat " + label + " is already reserved."
+                );
             }
         }
 
-        // Re-check data/seats.txt right before payment so two bookings can't take the same seat.
+        // Re-check saved seat data immediately before payment.
         List<String> takenSeats = seatService.findAlreadyReservedLabels(
                 screeningId,
                 request.selectedSeats()
         );
         if (!takenSeats.isEmpty()) {
             throw new IllegalStateException(
-                    "Seat(s) already reserved: " + String.join(", ", takenSeats)
+                    "Seat(s) already reserved: "
+                            + String.join(", ", takenSeats)
                             + ". Please choose different seats."
             );
         }
@@ -133,7 +130,11 @@ public class CheckoutFacade {
     ) {
         Date now = new Date();
         Booking booking = createConfirmedBooking(request, now);
-        Payment payment = createProcessedPayment(booking, strategy, totalAmount);
+        Payment payment = createProcessedPayment(
+                booking,
+                strategy,
+                totalAmount
+        );
         Ticket ticket = createIssuedTicket(request, booking, now);
 
         seatService.reserveSeats(request.selectedSeats());
@@ -144,7 +145,10 @@ public class CheckoutFacade {
         return new CheckoutResult(request, booking, payment, ticket);
     }
 
-    private Booking createConfirmedBooking(CheckoutRequest request, Date now) {
+    private Booking createConfirmedBooking(
+            CheckoutRequest request,
+            Date now
+    ) {
         String bookingId = fileStore.nextBookingId();
         Booking booking = new Booking(
                 bookingId,
@@ -174,7 +178,11 @@ public class CheckoutFacade {
         return payment;
     }
 
-    private Ticket createIssuedTicket(CheckoutRequest request, Booking booking, Date now) {
+    private Ticket createIssuedTicket(
+            CheckoutRequest request,
+            Booking booking,
+            Date now
+    ) {
         String ticketId = fileStore.nextTicketId();
         Ticket ticket = new Ticket(
                 ticketId,
@@ -188,16 +196,9 @@ public class CheckoutFacade {
     }
 
     private void validateCurrentCatalog(CheckoutRequest request) {
-        // The no-argument constructor is retained for standalone demo screens.
-        if (movieService == null && screeningService == null) {
-            return;
-        }
-        if (movieService == null || screeningService == null) {
-            throw new IllegalStateException("Checkout services are not configured.");
-        }
-
         Movie currentMovie =
                 movieService.getMovieById(request.movie().getMovieId());
+
         if (currentMovie == null) {
             throw new IllegalStateException(
                     "This movie is no longer available. Please start again."
@@ -222,7 +223,8 @@ public class CheckoutFacade {
         if (!ScreeningService.STATUS_APPROVED.equalsIgnoreCase(
                 currentScreening.getStatus())
                 || currentScreening.getShowDateTime() == null
-                || !currentScreening.getShowDateTime().isAfter(LocalDateTime.now())) {
+                || !currentScreening.getShowDateTime()
+                .isAfter(LocalDateTime.now())) {
             throw new IllegalStateException(
                     "This screening is no longer available. Choose another showtime."
             );

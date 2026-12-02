@@ -2,6 +2,7 @@ package ui.customer;
 
 import model.Movie;
 import util.Theme;
+import util.MovieGenres;
 
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
@@ -15,6 +16,7 @@ import util.PosterImageLoader;
 public class BrowseMovies {
     private static final int WINDOW_WIDTH = 820;
     private static final int WINDOW_HEIGHT = 560;
+    private String activeGenre = MovieGenres.ALL_FILTER;
 
     // Non-final so Swing GUI form binding works if BrowseMovies.form binds mainPanel
     private JPanel mainPanel;// = new JPanel(new BorderLayout(0, 12));
@@ -26,7 +28,7 @@ public class BrowseMovies {
     private JPanel filterPanel;// = new JPanel(new BorderLayout(0, 8));
     private JScrollPane scrollPane;
     private final CustomerContext context;
-    private String activeGenre = "All";
+    //private String activeGenre = "All";
 
     // Fallback movies if context or MovieService has no movies yet
     /*private static final List<CustomerContext.MovieItem> SAMPLE_MOVIES = List.of(
@@ -97,7 +99,7 @@ public class BrowseMovies {
         chipRowPanel.setBackground(Theme.BACKGROUND);
 
         ButtonGroup genreGroup = new ButtonGroup();
-        for (String genre : List.of("All", "Action", "Sci-Fi", "Comedy", "Romance", "Drama")) {
+        for (String genre : MovieGenres.BROWSE_FILTERS) {
             JToggleButton chip = new JToggleButton(genre, genre.equals(activeGenre));
             chip.putClientProperty("FlatLaf.style", "arc: 999");
             chip.addActionListener(e -> {
@@ -133,7 +135,8 @@ public class BrowseMovies {
         List<CustomerContext.MovieItem> sourceMovies = loadMoviesFromService();
 
         List<CustomerContext.MovieItem> filtered = sourceMovies.stream()
-                .filter(m -> activeGenre.equals("All") || m.genre().equalsIgnoreCase(activeGenre))
+                .filter(m -> activeGenre.equals(MovieGenres.ALL_FILTER)
+                        || m.genre().equalsIgnoreCase(activeGenre))
                 .filter(m -> query.isEmpty()
                         || m.title().toLowerCase().contains(query)
                         || m.genre().toLowerCase().contains(query))

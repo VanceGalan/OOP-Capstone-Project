@@ -163,7 +163,7 @@
                 <properties>
                   <background color="-1"/>
                   <borderPainted value="false"/>
-                  <contentAreaFilled value="false"/>
+                  <contentAreaFilled value="true"/>
                   <font name="Segoe UI" size="13" style="1"/>
                   <foreground color="-11581723"/>
                   <text value="Open →"/>
@@ -228,7 +228,7 @@
                 <properties>
                   <background color="-1"/>
                   <borderPainted value="false"/>
-                  <contentAreaFilled value="false"/>
+                  <contentAreaFilled value="true"/>
                   <font name="Segoe UI" size="13" style="1"/>
                   <foreground color="-11581723"/>
                   <text value="Open →"/>
@@ -293,7 +293,7 @@
                 <properties>
                   <background color="-1"/>
                   <borderPainted value="false"/>
-                  <contentAreaFilled value="false"/>
+                  <contentAreaFilled value="true"/>
                   <font name="Segoe UI" size="13" style="1"/>
                   <foreground color="-11581723"/>
                   <text value="Open →"/>
@@ -305,14 +305,11 @@
       </grid>
       <component id="cb63d" class="javax.swing.JButton" binding="logoutButton">
         <constraints>
-          <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="1" hsize-policy="1" anchor="1" fill="0" indent="0" use-parent-layout="false">
-            <preferred-size width="120" height="36"/>
+          <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="1" fill="0" indent="0" use-parent-layout="false">
+            <preferred-size width="130" height="34"/>
           </grid>
         </constraints>
         <properties>
-          <background color="-1"/>
-          <font name="Segoe UI" size="24" style="1"/>
-          <foreground color="-15656921"/>
           <text value="Logout"/>
         </properties>
       </component>
