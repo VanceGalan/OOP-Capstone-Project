@@ -12,6 +12,31 @@ Checkout creates booking, payment, ticket, and seat records. The project uses lo
 
 The full source-derived diagram is in [UML.md](UML.md).
 
+## Demo Account Credentials
+
+The following default accounts are provided for demonstration and testing purposes.
+
+### Administrator Account
+
+| Field | Credentials |
+| --- | --- |
+| Email | `admin@cinema.com` |
+| Password | `admin1234` |
+| Role | Administrator |
+
+### Event Organizer Account
+
+| Field | Credentials |
+| --- | --- |
+| Email | `organizer@cinema.com` |
+| Password | `organizer1234` |
+| Role | Event Organizer |
+
+**Notes:**
+- Use the Administrator account to explore user management, screening approvals, and refund management.
+- Use the Event Organizer account to explore movie and screening management.
+- These credentials are intended for demonstration and testing purposes only.
+- Do not use default credentials in a production environment.
 
 ## Project Structure
 
@@ -31,9 +56,9 @@ OOP-Capstone-Project/
 │   └── util/                  # Theme, genres, and poster loading
 ├── data/                      # Local text records
 ├── docs/                      # UX board, naming notes
-├── lib/flatlaf-3.8.jar                 
-├── README.md         
-└── UML.md                 
+├── lib/flatlaf-3.8.jar
+├── README.md
+└── UML.md
 ```
 
 ## Group Members
@@ -108,33 +133,6 @@ The customer flow connects movie browsing and details to seat selection, booking
 - **Strategy:** `PaymentStrategy` defines payment behavior; `CardPaymentStrategy` and `QrPaymentStrategy` provide interchangeable implementations used by `CheckoutFacade`.
 - **Facade:** `CheckoutFacade` coordinates checkout validation, current movie/screening checks, seat availability, payment, booking/ticket creation, and persistence behind `completeCheckout(...)`.
 - **Role-based simple factory:** `DashboardFactory.createDashboard(User)` creates and returns the dashboard panel for the supplied user role.
-
-## Setup/How to Run
-
-Requirements: JDK 17 or newer. The FlatLaf dependency is included at `lib/flatlaf-3.8.jar`. The repository has no Maven or Gradle build file.
-
-**IntelliJ IDEA**
-
-1. Open the repository folder as a project and set the project SDK to JDK 17 or newer.
-2. If IntelliJ does not resolve FlatLaf automatically, add `lib/flatlaf-3.8.jar` as a project library.
-3. Set the working directory to the repository root, then run `Main.main()` from `src/Main.java`. The relative `data/` paths use that working directory.
-
-**macOS/Linux command line** (run from the repository root):
-
-```sh
-mkdir -p out
-javac -encoding UTF-8 -cp "lib/flatlaf-3.8.jar" -d out $(find src -name '*.java')
-java -cp "out:lib/flatlaf-3.8.jar" Main
-```
-
-**Windows PowerShell** (run from the repository root):
-
-```powershell
-New-Item -ItemType Directory -Force out | Out-Null
-$javaFiles = Get-ChildItem -Path src -Recurse -Filter *.java | ForEach-Object { $_.FullName }
-javac -encoding UTF-8 -cp "lib/flatlaf-3.8.jar" -d out $javaFiles
-java -cp "out;lib/flatlaf-3.8.jar" Main
-```
 
 ## Rubric Check and Items to Consider
 
