@@ -1,6 +1,9 @@
 package ui.admin;
 
 import javax.swing.*;
+import model.Admin;
+import service.RefundRequestService;
+import service.ScreeningService;
 
 public class AdminDashboard {
     private JPanel mainPanel;
@@ -28,6 +31,31 @@ public class AdminDashboard {
     private JButton card3OpenButton;
     private JButton logoutButton;
 
+    public AdminDashboard(
+            Admin admin,
+            ScreeningService screeningService,
+            RefundRequestService refundRequestService,
+            Runnable onLogout
+    ) {
+        String firstName = admin.getFirstName();
+        greetingLabel.setText(
+                firstName == null || firstName.isBlank()
+                        ? "Admin Dashboard 🛡"
+                        : "Good morning, " + firstName + " 🛡"
+        );
+
+        int pendingScreenings = screeningService.getPendingCount();
+        pendingPill.setText(pendingScreenings + " pending");
+
+        int pendingRefunds = refundRequestService.getPendingRequestCount();
+        refundPill.setText(pendingRefunds + " refunds");
+
+        logoutButton.addActionListener(e -> {
+            if (onLogout != null) {
+                onLogout.run();
+            }
+        });
+    }
 
     public JPanel getMainPanel() {
         return mainPanel;

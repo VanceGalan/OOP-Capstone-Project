@@ -6,6 +6,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
+import service.RefundRequestService; //added by Jup
 
 public class MyBookings {
     private JPanel mainPanel;// = new JPanel(new BorderLayout(0, 10));
@@ -15,6 +16,8 @@ public class MyBookings {
     private JButton backBtn;
     private JLabel titleLbl;
     private final CustomerContext context;
+
+    private final RefundRequestService refundRequestService = new RefundRequestService(); //added by Jup
 
     public MyBookings(CustomerContext context) {
         this.context = context;
@@ -28,8 +31,16 @@ public class MyBookings {
     }
 
     private void buildUi() {
+
         mainPanel.setBackground(Theme.BACKGROUND);
         mainPanel.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
+
+        listPanel.setLayout(new BoxLayout(listPanel, BoxLayout.Y_AXIS));
+        listPanel.setBackground(Theme.BACKGROUND);
+
+        scrollPane.setViewportView(listPanel);
+        scrollPane.setBorder(BorderFactory.createEmptyBorder());
+        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
 
 //        JButton backBtn = new JButton();
         Theme.styleSecondaryButton(backBtn);
@@ -50,7 +61,7 @@ public class MyBookings {
         listPanel.setBackground(Theme.BACKGROUND);
 
 //        JScrollPane scrollPane = new JScrollPane(listPanel);
-        scrollPane.add(listPanel);
+        //scrollPane.add(listPanel);
         scrollPane.setViewportView(listPanel);
         scrollPane.setBorder(BorderFactory.createEmptyBorder());
         scrollPane.getVerticalScrollBar().setUnitIncrement(16);
@@ -59,7 +70,7 @@ public class MyBookings {
         mainPanel.add(scrollPane, BorderLayout.CENTER);
     }
 
-    private void renderBookings() {
+    /*private void renderBookings() {
         listPanel.removeAll();
         List<CustomerContext.BookingItem> items = (context != null && context.getBookings() != null)
             ? context.getBookings() : List.of();
@@ -113,20 +124,48 @@ public class MyBookings {
                                 "Confirm Cancellation",
                                 JOptionPane.YES_NO_OPTION
                         );
+
+                        //added by Jup
                         if (choice == JOptionPane.YES_OPTION && context != null) {
-                            List<CustomerContext.BookingItem> mutable = new ArrayList<>(context.getBookings());
-                            mutable.set(index, new CustomerContext.BookingItem(
-                                    booking.bookingId(),
-                                    booking.screeningId(),
-                                    booking.movieTitle(),
-                                    booking.screeningSummary(),
-                                    booking.seats(),
-                                    booking.totalAmount(),
-                                    "Pending Refund"
-                            ));
-                            context.getBookings().clear();
-                            context.getBookings().addAll(mutable);
-                            renderBookings();
+                            try {
+                                refundRequestService.requestRefund(
+                                        booking.bookingId(),
+                                        context.getCustomerId(),
+                                        booking.totalAmount(),
+                                        "Customer requested booking cancellation"
+                                );
+
+                                List<CustomerContext.BookingItem> mutable =
+                                        new ArrayList<>(context.getBookings());
+
+                                mutable.set(index, new CustomerContext.BookingItem(
+                                        booking.bookingId(),
+                                        booking.screeningId(),
+                                        booking.movieTitle(),
+                                        booking.screeningSummary(),
+                                        booking.seats(),
+                                        booking.totalAmount(),
+                                        "Pending Refund"
+                                ));
+
+                                context.getBookings().clear();
+                                context.getBookings().addAll(mutable);
+                                renderBookings();
+
+                                JOptionPane.showMessageDialog(
+                                        mainPanel,
+                                        "Your refund request has been submitted.",
+                                        "Refund Request",
+                                        JOptionPane.INFORMATION_MESSAGE
+                                );
+                            } catch (RuntimeException ex) {
+                                JOptionPane.showMessageDialog(
+                                        mainPanel,
+                                        ex.getMessage(),
+                                        "Refund Request Failed",
+                                        JOptionPane.ERROR_MESSAGE
+                                );
+                            }
                         }
                     });
                     btnGroup.add(cancelBtn);
@@ -141,7 +180,231 @@ public class MyBookings {
         }
         listPanel.revalidate();
         listPanel.repaint();
+    }*/
+
+    private void renderBookings() {
+        listPanel.removeAll();
+
+        List<CustomerContext.BookingItem> items =
+                context == null ? List.of() : context.getBookings();
+
+        if (items.isEmpty()) {
+            JLabel emptyLabel = new JLabel(
+                    "No bookings yet. Book a movie to see your tickets here."
+            );
+            emptyLabel.setFont(Theme.BODY);
+            emptyLabel.setForeground(Theme.MUTED);
+            emptyLabel.setBorder(BorderFactory.createEmptyBorder(20, 8, 20, 8));
+            listPanel.add(emptyLabel);
+        } else {
+            for (int i = 0; i < items.size(); i++) {
+                CustomerContext.BookingItem booking = items.get(i);
+                listPanel.add(createBookingCard(booking, i));
+                listPanel.add(Box.createVerticalStrut(14));
+            }
+        }
+
+        listPanel.revalidate();
+        listPanel.repaint();
     }
+
+    private JPanel createBookingCard(
+            CustomerContext.BookingItem booking,
+            int index
+    ) {
+        JPanel card = new JPanel(new BorderLayout(18, 0));
+        card.setBackground(Theme.CARD);
+        card.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Theme.BACKGROUND.darker()),
+                BorderFactory.createEmptyBorder(16, 16, 16, 16)
+        ));
+        card.setPreferredSize(new Dimension(820, 150));
+        card.setMaximumSize(new Dimension(Integer.MAX_VALUE, 150));
+        card.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JLabel poster = new JLabel(
+                "<html><center><b>" + escapeHtml(booking.movieTitle())
+                        + "</b></center></html>",
+                SwingConstants.CENTER
+        );
+        poster.setOpaque(true);
+        poster.setBackground(Theme.PRIMARY);
+        poster.setForeground(Color.WHITE);
+        poster.setFont(Theme.BODY);
+        poster.setPreferredSize(new Dimension(112, 118));
+
+        JPanel info = new JPanel();
+        info.setOpaque(false);
+        info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
+
+        JLabel movieTitle = new JLabel(booking.movieTitle());
+        movieTitle.setFont(Theme.HEADING);
+        movieTitle.setForeground(Theme.TEXT);
+
+        String details = booking.bookingId() + " · " + booking.screeningSummary();
+        if (booking.seats() != null && !booking.seats().isEmpty()) {
+            details += " · Seats: " + String.join(", ", booking.seats());
+        }
+
+        JLabel detailsLabel = new JLabel(
+                "<html>" + escapeHtml(details) + "</html>"
+        );
+        detailsLabel.setFont(Theme.BODY);
+        detailsLabel.setForeground(Theme.MUTED);
+
+        info.add(movieTitle);
+        info.add(Box.createVerticalStrut(8));
+        info.add(detailsLabel);
+
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        actions.setOpaque(false);
+
+        actions.add(createStatusPill(booking.status()));
+
+        if ("Confirmed".equalsIgnoreCase(booking.status())) {
+            JButton viewButton = new JButton("View Ticket");
+            Theme.stylePrimaryButton(viewButton);
+            viewButton.addActionListener(e -> showTicketDetails(booking));
+            actions.add(viewButton);
+
+            JButton cancelButton = new JButton("Cancel Booking");
+            Theme.styleSecondaryButton(cancelButton);
+            cancelButton.setForeground(Theme.DANGER);
+            cancelButton.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createLineBorder(Theme.DANGER),
+                    BorderFactory.createEmptyBorder(8, 14, 8, 14)
+            ));
+            cancelButton.addActionListener(e -> cancelBooking(booking, index));
+            actions.add(cancelButton);
+        } else if ("Refunded".equalsIgnoreCase(booking.status())) {
+            JLabel note = new JLabel("Refund completed");
+            note.setFont(Theme.BODY);
+            note.setForeground(Theme.MUTED);
+            actions.add(note);
+        } else if ("Pending Refund".equalsIgnoreCase(booking.status())) {
+            JLabel note = new JLabel("Refund request pending");
+            note.setFont(Theme.BODY);
+            note.setForeground(Theme.MUTED);
+            actions.add(note);
+        }
+
+        card.add(poster, BorderLayout.WEST);
+        card.add(info, BorderLayout.CENTER);
+        card.add(actions, BorderLayout.EAST);
+        return card;
+    }
+
+    private JPanel createStatusPill(String status) {
+        Color baseColor;
+        String label;
+
+        if ("Confirmed".equalsIgnoreCase(status)) {
+            baseColor = Theme.SUCCESS;
+            label = "Confirmed";
+        } else if ("Pending Refund".equalsIgnoreCase(status)) {
+            baseColor = Theme.WARNING;
+            label = "Pending Refund";
+        } else if ("Refunded".equalsIgnoreCase(status)) {
+            baseColor = Theme.MUTED;
+            label = "Refunded";
+        } else {
+            baseColor = Theme.MUTED;
+            label = status;
+        }
+
+        JLabel text = new JLabel(label);
+        text.setFont(Theme.BODY.deriveFont(Font.BOLD));
+        text.setForeground(baseColor.darker());
+
+        JPanel pill = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 5));
+        pill.setOpaque(true);
+        pill.setBackground(tintTowardWhite(baseColor));
+        pill.add(text);
+        pill.setAlignmentX(Component.RIGHT_ALIGNMENT);
+        return pill;
+    }
+
+    private Color tintTowardWhite(Color color) {
+        double amount = 0.84;
+        return new Color(
+                (int) (color.getRed() * (1 - amount) + 255 * amount),
+                (int) (color.getGreen() * (1 - amount) + 255 * amount),
+                (int) (color.getBlue() * (1 - amount) + 255 * amount)
+        );
+    }
+
+    private String escapeHtml(String value) {
+        if (value == null) {
+            return "";
+        }
+        return value.replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;");
+    }
+
+    private void cancelBooking(
+            CustomerContext.BookingItem booking,
+            int index
+    ) {
+        int choice = JOptionPane.showConfirmDialog(
+                mainPanel,
+                "Cancel booking " + booking.bookingId()
+                        + "? This will submit a refund request.",
+                "Confirm Cancellation",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (choice != JOptionPane.YES_OPTION || context == null) {
+            return;
+        }
+
+        try {
+            refundRequestService.requestRefund(
+                    booking.bookingId(),
+                    context.getCustomerId(),
+                    booking.totalAmount(),
+                    "Customer requested booking cancellation"
+            );
+
+            context.getBookings().set(index, new CustomerContext.BookingItem(
+                    booking.bookingId(),
+                    booking.screeningId(),
+                    booking.movieTitle(),
+                    booking.screeningSummary(),
+                    booking.seats(),
+                    booking.totalAmount(),
+                    "Pending Refund"
+            ));
+
+            renderBookings();
+        } catch (RuntimeException ex) {
+            JOptionPane.showMessageDialog(
+                    mainPanel,
+                    ex.getMessage(),
+                    "Refund Request Failed",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    private void showTicketDetails(CustomerContext.BookingItem booking) {
+        String seats = booking.seats() == null
+                ? "N/A"
+                : String.join(", ", booking.seats());
+
+        JOptionPane.showMessageDialog(
+                mainPanel,
+                "Booking: " + booking.bookingId()
+                        + "\nMovie: " + booking.movieTitle()
+                        + "\n" + booking.screeningSummary()
+                        + "\nSeats: " + seats
+                        + "\nTotal: ₱" + String.format("%.2f", booking.totalAmount()),
+                "Ticket Details",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+    }
+
+
 
     public int getTicketCount() {
         if (context == null || context.getBookings() == null) {

@@ -1,6 +1,3 @@
-import ui.admin.ApproveScreening;
-import ui.admin.EditUserDialog;
-import ui.admin.Refund;
 import ui.auth.Login;
 import util.Theme;
 
@@ -17,9 +14,6 @@ public class Main {
             frame.setContentPane(login.getMainPanel());
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             frame.pack();
-            //frame.setSize(720, 520);
-            //frame.setSize(640, 440);
-            //frame.setSize(login.getMainPanel().getPreferredSize());
             frame.setLocationRelativeTo(null);
             frame.setVisible(true);
         });

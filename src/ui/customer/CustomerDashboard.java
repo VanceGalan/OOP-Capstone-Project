@@ -73,10 +73,36 @@ public class CustomerDashboard {
         styleCard(browseButton, "Browse Movies", "Find your next movie");
         Theme.styleSecondaryButton(browseButton);
 
-        MyBookings myBookings = new MyBookings(context);
+        /*MyBookings myBookings = new MyBookings(context);
         int tickets = myBookings.getTicketCount();
         styleCard(bookingsButton, "My Bookings", tickets + " active ticket/s");
         ticketsActiveButton.setText(tickets + " active ticket/s");
+        Theme.styleSecondaryButton(bookingsButton);*/
+
+        int bookingCount = context == null ? 0 : context.getBookings().size();
+
+        int activeTicketCount = 0;
+        if (context != null) {
+            for (CustomerContext.BookingItem booking : context.getBookings()) {
+                if (booking != null
+                        && "Confirmed".equalsIgnoreCase(booking.status())
+                        && booking.seats() != null) {
+                    activeTicketCount += booking.seats().size();
+                }
+            }
+        }
+
+        styleCard(
+                bookingsButton,
+                "My Bookings",
+                bookingCount + (bookingCount == 1 ? " booking" : " bookings")
+        );
+
+        ticketsActiveButton.setText(
+                activeTicketCount
+                        + (activeTicketCount == 1 ? " active ticket" : " active tickets")
+        );
+
         Theme.styleSecondaryButton(bookingsButton);
 
         styleCard(profileButton, "My Profile", "Details & preferences");

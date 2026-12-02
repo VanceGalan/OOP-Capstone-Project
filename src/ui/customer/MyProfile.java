@@ -55,6 +55,24 @@ public class MyProfile {
             if (p != profilePanel) p.setBackground(Theme.CARD);
             p.putClientProperty("FlatLaf.style", "arc: 16; border: 1,1,1,1,#E2E8F0,1,16");
         }
+        nameLbl.setFont(Theme.HEADING);
+        nameLbl.setForeground(Color.WHITE);
+        detailsLbl.setFont(Theme.HEADING);
+        detailsLbl.setForeground(Color.WHITE);
+        updatedAgeLbl.setFont(Theme.HEADING);
+        updatedAgeLbl.setForeground(Color.WHITE);
+        updatedBdayLbl.setFont(Theme.HEADING);
+        updatedBdayLbl.setForeground(Color.WHITE);
+
+        profilePanel.putClientProperty("FlatLaf.style", "arc: 16; border: 1,1,1,1,#E2E8F0,1,16");
+        editProfilePanel.setBackground(Theme.CARD);
+        editProfilePanel.putClientProperty("FlatLaf.style", "arc: 16; border: 1,1,1,1,#E2E8F0,1,16");
+
+        changeEmailPanel.setBackground(Theme.CARD);
+        changeEmailPanel.putClientProperty("FlatLaf.style", "arc: 16; border: 1,1,1,1,#E2E8F0,1,16");
+
+        changePassPanel.setBackground(Theme.CARD);
+        changePassPanel.putClientProperty("FlatLaf.style", "arc: 16; border: 1,1,1,1,#E2E8F0,1,16");
         backButton.setText("← Dashboard");
         editProfileBtn.setText("Edit Profile");
         editEmailBtn.setText("Edit Email");
