@@ -42,7 +42,7 @@ public class Login {
         emailField.putClientProperty("FlatLaf.style", "arc: 10");
         passwordField.setFont(Theme.BODY);
         passwordField.setPreferredSize(new Dimension(-1, 34));
-        passwordField.putClientProperty("FlatLaf.style", "arc: 10");
+        passwordField.putClientProperty("FlatLaf.style", "arc: 10; showRevealButton: true");
 
         Theme.stylePrimaryButton(loginBtn);
         loginBtn.setPreferredSize(new Dimension(-1, 34));

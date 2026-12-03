@@ -60,6 +60,7 @@ public class Register {
         styleInput(lastNameField, "Last name");
         styleInput(emailField, "you@example.com");
         styleInput(passwordField, "At least 8 characters");
+        passwordField.putClientProperty("FlatLaf.style", "arc: 10; showRevealButton: true");
 
         for (JComboBox<?> combo : new JComboBox<?>[]{monthCombo, dayCombo, yearCombo}) {
             combo.setFont(Theme.BODY);
