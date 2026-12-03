@@ -1,30 +1,103 @@
 package ui.customer;
 
+import com.formdev.flatlaf.FlatClientProperties;
 import model.User;
 import service.AuthService;
+import ui.payment.PaymentThemeHelper;
 import util.Theme;
 
 import javax.swing.*;
+import javax.swing.border.Border;
 import java.awt.*;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+import java.awt.geom.Arc2D;
+import java.awt.geom.Ellipse2D;
+import java.awt.geom.RoundRectangle2D;
+import java.awt.image.BufferedImage;
 import java.time.LocalDate;
 import java.time.Month;
 import java.time.Period;
 import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 public class MyProfile {
-    private JPanel secPanel, profilePanel, editProfilePanel, changeEmailPanel, changePassPanel, mainPanel;
-    private JLabel nameLbl, detailsLbl, editProfileLbl, lastNameLbl, ageLbl, birthdateLbl, firstNameLbl;
-    private JLabel changeLbl, newEmailLbl, newPassLbl, confirmPassLbl, oldPassLbl, updatedBdayLbl, updatedAgeLbl;
-    private JTextField firstNameField, lastNameField, ageField, newEmailField;
-    private JPasswordField oldPassField, newPassField, confirmPassField;
-    private JButton saveProfileBtn, saveEmailBtn, savePassBtn, editProfileBtn, editEmailBtn, editPassBtn;
-    private JComboBox<String> yearCombo, dayCombo, monthCombo;
+    private static final int MIN_SIDE_MARGIN = 20;
+    private static final int MAX_CONTENT_WIDTH = 740;
+    private static final int AVATAR_SIZE = 56;
+    private static final DateTimeFormatter BIRTHDATE_FORMAT =
+            DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.ENGLISH);
+
+    private JPanel mainPanel;
+    private JScrollPane pageScroll;
+    private JPanel scrollContentPanel;
+
+    private JPanel profileCardPanel;
+    private JLabel avatarLbl;
+    private JLabel nameLbl;
+    private JLabel headerEmailLbl;
+    private JPanel metaBadgesPanel;
+    private JLabel customerIdBadgeLbl;
+    private JLabel roleBadgeLbl;
+    private JLabel birthSummaryLbl;
+
+    private JPanel personalCardPanel;
+    private JLabel personalTitleLbl;
+    private JButton editProfileBtn;
+    private JSeparator personalDivider;
+    private JLabel firstNameLbl;
+    private JLabel lastNameLbl;
+    private JTextField firstNameField;
+    private JTextField lastNameField;
+    private JLabel birthdateLbl;
+    private JTextField birthdateReadOnlyField;
+    private JPanel birthdatePickerPanel;
+    private JComboBox<String> monthCombo;
+    private JComboBox<String> dayCombo;
+    private JComboBox<String> yearCombo;
+    private JLabel birthdateHintLbl;
+    private JPanel profileActionsPanel;
+    private JButton cancelProfileBtn;
+    private JButton saveProfileBtn;
+
+    private JPanel emailCardPanel;
+    private JLabel emailTitleLbl;
+    private JButton editEmailBtn;
+    private JSeparator emailDivider;
+    private JLabel newEmailLbl;
+    private JTextField newEmailField;
+    private JPanel emailActionsPanel;
+    private JButton cancelEmailBtn;
+    private JButton saveEmailBtn;
+
+    private JPanel passwordCardPanel;
+    private JLabel passwordTitleLbl;
+    private JButton editPassBtn;
+    private JSeparator passwordDivider;
+    private JLabel oldPassLbl;
+    private JPasswordField oldPassField;
+    private JLabel newPassLbl;
+    private JLabel confirmPassLbl;
+    private JPasswordField newPassField;
+    private JPasswordField confirmPassField;
+    private JPanel passwordActionsPanel;
+    private JButton cancelPassBtn;
+    private JButton savePassBtn;
 
     private final CustomerContext context;
     private final Runnable onProfileUpdated;
+
+    private CustomerUiHelper.ViewportContentPanel viewportContentPanel;
+    private int lastLeftMargin = -1;
+    private int lastRightMargin = -1;
+    private String savedFirstName = "";
+    private String savedLastName = "";
+    private String savedEmail = "";
+    private LocalDate savedBirthdate;
 
     public MyProfile() {
         this(null, null);
@@ -37,7 +110,6 @@ public class MyProfile {
     public MyProfile(CustomerContext context, Runnable onProfileUpdated) {
         this.context = context;
         this.onProfileUpdated = onProfileUpdated;
-        Theme.applyTheme();
         applyStyles();
         initCombos();
         loadUserData();
@@ -49,82 +121,287 @@ public class MyProfile {
     }
 
     private void applyStyles() {
-        profilePanel.setBackground(Theme.PRIMARY);
-        for (JLabel lbl : List.of(nameLbl, detailsLbl, updatedBdayLbl, updatedAgeLbl)) {
-            lbl.setFont(Theme.HEADING);
-            lbl.setForeground(Color.WHITE);
+        mainPanel.setBackground(Theme.BACKGROUND);
+        scrollContentPanel.setBackground(Theme.BACKGROUND);
+
+        for (JPanel card : new JPanel[]{
+                profileCardPanel, personalCardPanel, emailCardPanel, passwordCardPanel
+        }) {
+            CustomerUiHelper.stylePaddedCard(card, 18, 22);
         }
-        for (JPanel p : List.of(profilePanel, editProfilePanel, changeEmailPanel, changePassPanel)) {
-            if (p != profilePanel) p.setBackground(Theme.CARD);
-            p.putClientProperty("FlatLaf.style", "arc: 16; border: 1,1,1,1,#E2E8F0,1,16");
-        }
-        nameLbl.setFont(Theme.HEADING);
-        nameLbl.setForeground(Color.WHITE);
-        detailsLbl.setFont(Theme.HEADING);
-        detailsLbl.setForeground(Color.WHITE);
-        updatedAgeLbl.setFont(Theme.HEADING);
-        updatedAgeLbl.setForeground(Color.WHITE);
-        updatedBdayLbl.setFont(Theme.HEADING);
-        updatedBdayLbl.setForeground(Color.WHITE);
 
-        profilePanel.putClientProperty("FlatLaf.style", "arc: 16; border: 1,1,1,1,#E2E8F0,1,16");
-        editProfilePanel.setBackground(Theme.CARD);
-        editProfilePanel.putClientProperty("FlatLaf.style", "arc: 16; border: 1,1,1,1,#E2E8F0,1,16");
+        styleHeroSection();
+        styleCardHeaders();
+        styleFieldLabels();
+        styleInputs();
+        styleButtons();
+        configureScrollViewport();
 
-        changeEmailPanel.setBackground(Theme.CARD);
-        changeEmailPanel.putClientProperty("FlatLaf.style", "arc: 16; border: 1,1,1,1,#E2E8F0,1,16");
-
-        changePassPanel.setBackground(Theme.CARD);
-        changePassPanel.putClientProperty("FlatLaf.style", "arc: 16; border: 1,1,1,1,#E2E8F0,1,16");
-        editProfileBtn.setText("Edit Profile");
-        editEmailBtn.setText("Edit Email");
-        editPassBtn.setText("Edit Password");
-
-        for (JButton b : List.of(editProfileBtn, editEmailBtn, editPassBtn, saveProfileBtn, saveEmailBtn, savePassBtn)) {
-            Theme.stylePrimaryButton(b);
-            b.putClientProperty("FlatLaf.style", "arc: 999");
-        }
-        setPanelEnabled(editProfilePanel, false);
-        setPanelEnabled(changeEmailPanel, false);
-        setPanelEnabled(changePassPanel, false);
+        setProfileEditing(false);
+        setEmailEditing(false);
+        setPasswordEditing(false);
     }
 
-    private void setPanelEnabled(Container c, boolean enabled) {
-        c.setEnabled(enabled);
-        for (Component comp : c.getComponents()) {
-            comp.setEnabled(enabled);
-            if (comp instanceof Container child) setPanelEnabled(child, enabled);
+    private void styleHeroSection() {
+        nameLbl.setFont(Theme.TITLE);
+        nameLbl.setForeground(Theme.TEXT);
+
+        headerEmailLbl.setFont(Theme.BODY);
+        headerEmailLbl.setForeground(Theme.MUTED);
+
+        metaBadgesPanel.setLayout(new CustomerUiHelper.FlushWrapLayout(8, 6));
+        metaBadgesPanel.setBorder(BorderFactory.createEmptyBorder(4, 0, 0, 0));
+
+        stylePillBadge(
+                customerIdBadgeLbl,
+                PaymentThemeHelper.tint(Theme.PRIMARY, 0.88),
+                PaymentThemeHelper.tint(Theme.PRIMARY, 0.65),
+                Theme.PRIMARY
+        );
+        stylePillBadge(
+                roleBadgeLbl,
+                Theme.BACKGROUND,
+                PaymentThemeHelper.borderColor(),
+                Theme.MUTED
+        );
+
+        birthSummaryLbl.setFont(Theme.SMALL);
+        birthSummaryLbl.setForeground(Theme.MUTED);
+        birthSummaryLbl.setBorder(BorderFactory.createEmptyBorder(3, 2, 3, 0));
+    }
+
+    private void stylePillBadge(JLabel badge, Color fill, Color border, Color text) {
+        badge.setOpaque(true);
+        badge.setBackground(fill);
+        badge.setForeground(text);
+        badge.setFont(Theme.SMALL.deriveFont(Font.BOLD));
+        badge.putClientProperty(
+                FlatClientProperties.STYLE,
+                "arc: 999; border: 3,10,3,10," + PaymentThemeHelper.toHex(border) + ",1,999"
+        );
+    }
+
+    private void styleCardHeaders() {
+        passwordTitleLbl.setText("Password & Security");
+        for (JLabel title : new JLabel[]{personalTitleLbl, emailTitleLbl, passwordTitleLbl}) {
+            title.setFont(Theme.HEADING);
+            title.setForeground(Theme.TEXT);
+        }
+        Color dividerColor = PaymentThemeHelper.borderColor();
+        personalDivider.setForeground(dividerColor);
+        emailDivider.setForeground(dividerColor);
+        passwordDivider.setForeground(dividerColor);
+    }
+
+    private void styleFieldLabels() {
+        for (JLabel label : new JLabel[]{
+                firstNameLbl, lastNameLbl, birthdateLbl,
+                newEmailLbl, oldPassLbl, newPassLbl, confirmPassLbl
+        }) {
+            label.setFont(Theme.SMALL.deriveFont(Font.BOLD, 12f));
+            label.setForeground(Theme.TEXT);
+        }
+        Border rowGap = BorderFactory.createEmptyBorder(6, 0, 0, 0);
+        birthdateLbl.setBorder(rowGap);
+        newPassLbl.setBorder(rowGap);
+        confirmPassLbl.setBorder(rowGap);
+
+        birthdateHintLbl.setFont(Theme.SMALL);
+        birthdateHintLbl.setForeground(Theme.MUTED);
+    }
+
+    private void styleInputs() {
+        PaymentThemeHelper.styleInput(firstNameField, "Enter first name");
+        PaymentThemeHelper.styleInput(lastNameField, "Enter last name");
+        PaymentThemeHelper.styleInput(newEmailField, "you@example.com");
+        PaymentThemeHelper.styleInput(oldPassField, "Enter current password");
+        PaymentThemeHelper.styleInput(newPassField, "At least 8 characters");
+        PaymentThemeHelper.styleInput(confirmPassField, "Re-enter new password");
+
+        PaymentThemeHelper.styleInput(birthdateReadOnlyField, "");
+        birthdateReadOnlyField.setEditable(false);
+        birthdateReadOnlyField.setFocusable(false);
+        birthdateReadOnlyField.setBackground(Theme.BACKGROUND);
+        birthdateReadOnlyField.setForeground(Theme.MUTED);
+        birthdateReadOnlyField.putClientProperty(
+                FlatClientProperties.TEXT_FIELD_TRAILING_ICON,
+                createLockIcon(Theme.MUTED)
+        );
+
+        for (JComboBox<String> combo : List.of(monthCombo, dayCombo, yearCombo)) {
+            PaymentThemeHelper.styleInput(combo, null);
+        }
+    }
+
+    private void styleButtons() {
+        Insets compactMargin = new Insets(5, 14, 5, 14);
+        Insets actionMargin = new Insets(6, 16, 6, 16);
+
+        for (JButton editBtn : new JButton[]{editProfileBtn, editEmailBtn, editPassBtn}) {
+            PaymentThemeHelper.styleSecondaryButton(editBtn);
+            editBtn.setMargin(compactMargin);
+        }
+        for (JButton cancelBtn : new JButton[]{
+                cancelProfileBtn, cancelEmailBtn, cancelPassBtn
+        }) {
+            PaymentThemeHelper.styleSecondaryButton(cancelBtn);
+            cancelBtn.setMargin(actionMargin);
+        }
+        for (JButton saveBtn : new JButton[]{saveProfileBtn, saveEmailBtn, savePassBtn}) {
+            PaymentThemeHelper.stylePrimaryButton(saveBtn);
+            saveBtn.setMargin(actionMargin);
+        }
+    }
+
+    private void configureScrollViewport() {
+        viewportContentPanel = new CustomerUiHelper.ViewportContentPanel();
+        viewportContentPanel.setBackground(Theme.BACKGROUND);
+        viewportContentPanel.add(scrollContentPanel, BorderLayout.NORTH);
+
+        pageScroll.setViewportView(viewportContentPanel);
+        pageScroll.setBorder(BorderFactory.createEmptyBorder());
+        pageScroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        pageScroll.getViewport().setBackground(Theme.BACKGROUND);
+        pageScroll.getVerticalScrollBar().setUnitIncrement(18);
+        pageScroll.getViewport().addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                updateHorizontalMargins();
+            }
+        });
+
+        applyMargins(MIN_SIDE_MARGIN, MIN_SIDE_MARGIN);
+    }
+
+    private void updateHorizontalMargins() {
+        int viewportWidth = pageScroll.getViewport().getWidth();
+        if (viewportWidth <= 0) {
+            return;
+        }
+        int totalWidth = mainPanel.getWidth() > 0 ? mainPanel.getWidth() : viewportWidth;
+        int contentWidth = Math.max(320, Math.min(totalWidth - MIN_SIDE_MARGIN * 2, MAX_CONTENT_WIDTH));
+        int sideMargin = Math.max(MIN_SIDE_MARGIN, (totalWidth - contentWidth) / 2);
+
+        JScrollBar vBar = pageScroll.getVerticalScrollBar();
+        int barWidth = (vBar != null && vBar.isVisible()) ? vBar.getWidth() : 0;
+        int rightMargin = Math.max(4, sideMargin - barWidth);
+
+        if (sideMargin != lastLeftMargin || rightMargin != lastRightMargin) {
+            applyMargins(sideMargin, rightMargin);
+        }
+    }
+
+    private void applyMargins(int leftMargin, int rightMargin) {
+        lastLeftMargin = leftMargin;
+        lastRightMargin = rightMargin;
+        viewportContentPanel.setBorder(BorderFactory.createEmptyBorder(
+                16, leftMargin, 24, rightMargin
+        ));
+        refreshLayout();
+    }
+
+    private void setProfileEditing(boolean editing) {
+        styleEditableField(firstNameField, editing);
+        styleEditableField(lastNameField, editing);
+        refreshBirthdateSection(editing);
+        editProfileBtn.setVisible(!editing);
+        profileActionsPanel.setVisible(editing);
+        refreshLayout();
+    }
+
+    private void setEmailEditing(boolean editing) {
+        styleEditableField(newEmailField, editing);
+        editEmailBtn.setVisible(!editing);
+        emailActionsPanel.setVisible(editing);
+        refreshLayout();
+    }
+
+    private void setPasswordEditing(boolean editing) {
+        for (JPasswordField field : new JPasswordField[]{
+                oldPassField, newPassField, confirmPassField
+        }) {
+            field.setEnabled(editing);
+            field.setEditable(editing);
+            field.setBackground(editing ? Theme.CARD : Theme.BACKGROUND);
+            field.putClientProperty(
+                    FlatClientProperties.STYLE,
+                    editing ? "arc: 10; showRevealButton: true" : "arc: 10; showRevealButton: false"
+            );
+        }
+        editPassBtn.setVisible(!editing);
+        passwordActionsPanel.setVisible(editing);
+        refreshLayout();
+    }
+
+    private void styleEditableField(JTextField field, boolean editing) {
+        field.setEditable(editing);
+        field.setFocusable(editing);
+        field.setBackground(editing ? Theme.CARD : Theme.BACKGROUND);
+        field.setForeground(Theme.TEXT);
+    }
+
+    private void refreshBirthdateSection(boolean editing) {
+        boolean hasBirthdate = savedBirthdate != null;
+        birthdateReadOnlyField.setVisible(hasBirthdate);
+        birthdatePickerPanel.setVisible(!hasBirthdate);
+
+        if (hasBirthdate) {
+            birthdateReadOnlyField.setText(formatBirthdateWithAge(savedBirthdate));
+            birthdateHintLbl.setText(
+                    "Locked for R-18 age verification. "
+                            + "Contact admin@cinema.com if a correction is needed."
+            );
+        } else {
+            monthCombo.setEnabled(editing);
+            dayCombo.setEnabled(editing);
+            yearCombo.setEnabled(editing);
+            birthdateHintLbl.setText(
+                    "Set your birthdate once for R-18 verification. "
+                            + "Contact admin@cinema.com for later changes."
+            );
+        }
+    }
+
+    private void refreshLayout() {
+        scrollContentPanel.revalidate();
+        scrollContentPanel.repaint();
+        if (viewportContentPanel != null) {
+            viewportContentPanel.revalidate();
+            viewportContentPanel.repaint();
         }
     }
 
     private void initCombos() {
         monthCombo.addItem("Month");
-        for (Month m : Month.values()) {
-            monthCombo.addItem(m.getDisplayName(TextStyle.SHORT, Locale.ENGLISH));
+        for (Month month : Month.values()) {
+            monthCombo.addItem(month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH));
         }
         yearCombo.addItem("Year");
-        for (int y = LocalDate.now().getYear(); y >= 1920; y--) {
-            yearCombo.addItem(String.valueOf(y));
+        for (int year = LocalDate.now().getYear(); year >= 1920; year--) {
+            yearCombo.addItem(String.valueOf(year));
         }
         refreshDays();
-
-        monthCombo.addActionListener(e -> { refreshDays(); syncAgeFromDate(); });
-        yearCombo.addActionListener(e -> { refreshDays(); syncAgeFromDate(); });
-        dayCombo.addActionListener(e -> syncAgeFromDate());
+        monthCombo.addActionListener(e -> refreshDays());
+        yearCombo.addActionListener(e -> refreshDays());
     }
 
     private void refreshDays() {
-        String prevDay = dayCombo.getSelectedItem() != null ? dayCombo.getSelectedItem().toString() : "Day";
+        String prevDay = dayCombo.getSelectedItem() != null
+                ? dayCombo.getSelectedItem().toString()
+                : "Day";
         int maxDays = 31;
         if (monthCombo.getSelectedIndex() > 0) {
             int year = yearCombo.getSelectedIndex() > 0
-                    ? Integer.parseInt(yearCombo.getSelectedItem().toString()) : 2000;
+                    ? Integer.parseInt(yearCombo.getSelectedItem().toString())
+                    : 2000;
             maxDays = YearMonth.of(year, monthCombo.getSelectedIndex()).lengthOfMonth();
         }
         dayCombo.removeAllItems();
         dayCombo.addItem("Day");
-        for (int d = 1; d <= maxDays; d++) dayCombo.addItem(String.valueOf(d));
-        if (!prevDay.equals("Day") && Integer.parseInt(prevDay) <= maxDays) {
+        for (int day = 1; day <= maxDays; day++) {
+            dayCombo.addItem(String.valueOf(day));
+        }
+        if (!"Day".equals(prevDay) && Integer.parseInt(prevDay) <= maxDays) {
             dayCombo.setSelectedItem(prevDay);
         }
     }
@@ -143,196 +420,366 @@ public class MyProfile {
     }
 
     private LocalDate getDateFromCombos() {
-        int m = monthCombo.getSelectedIndex(), d = dayCombo.getSelectedIndex(), y = yearCombo.getSelectedIndex();
-        if (m <= 0 && d <= 0 && y <= 0) return null;
-        if (m <= 0 || d <= 0 || y <= 0) {
+        int month = monthCombo.getSelectedIndex();
+        int day = dayCombo.getSelectedIndex();
+        int year = yearCombo.getSelectedIndex();
+        if (month <= 0 && day <= 0 && year <= 0) {
+            return null;
+        }
+        if (month <= 0 || day <= 0 || year <= 0) {
             throw new IllegalArgumentException("Select Month, Day, and Year.");
         }
-        return LocalDate.of(Integer.parseInt(yearCombo.getSelectedItem().toString()), m, Integer.parseInt(dayCombo.getSelectedItem().toString()));
-    }
-
-    private void syncAgeFromDate() {
-        try {
-            LocalDate bday = getDateFromCombos();
-            if (bday != null && !bday.isAfter(LocalDate.now())) {
-                ageField.setText(String.valueOf(Period.between(bday, LocalDate.now()).getYears()));
-            }
-        } catch (IllegalArgumentException ignored) {}
+        int parsedYear = Integer.parseInt(yearCombo.getSelectedItem().toString());
+        int parsedDay = Integer.parseInt(dayCombo.getSelectedItem().toString());
+        return LocalDate.of(parsedYear, month, parsedDay);
     }
 
     private User currentUserRecord(List<User> users) {
-        String id = (context != null && context.getCustomerId() != null && !context.getCustomerId().isBlank())
-                ? context.getCustomerId().trim()
-                : (AuthService.getCurrentUser() != null ? AuthService.getCurrentUser().getUserId() : null);
-        if (id == null) return null;
-        return users.stream().filter(u -> id.equals(u.getUserId())).findFirst().orElse(null);
+        String id = resolveUserId();
+        if (id == null) {
+            return null;
+        }
+        return users.stream()
+                .filter(u -> id.equals(u.getUserId()))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private String resolveUserId() {
+        if (context != null
+                && context.getCustomerId() != null
+                && !context.getCustomerId().isBlank()) {
+            return context.getCustomerId().trim();
+        }
+        User current = AuthService.getCurrentUser();
+        return current != null ? current.getUserId() : null;
     }
 
     private void loadUserData() {
-        User u = currentUserRecord(AuthService.loadUsers());
-        if (u == null) return;
-
-        String fullName = (u.getFirstName() + " " + u.getLastName()).trim();
-        nameLbl.setText(fullName);
-        detailsLbl.setText("Customer ID: " + u.getUserId());
-        firstNameField.setText(u.getFirstName());
-        lastNameField.setText(u.getLastName());
-        newEmailField.setText(u.getEmail());
-
-        LocalDate bday = u.getBirthdate();
-        setDateCombos(bday);
-        if (bday != null) {
-            int age = Period.between(bday, LocalDate.now()).getYears();
-            ageField.setText(String.valueOf(age));
-            updatedBdayLbl.setText("Birthdate: " + bday);
-            updatedAgeLbl.setText("Age: " + age);
+        User user = currentUserRecord(AuthService.loadUsers());
+        String userId;
+        if (user != null) {
+            savedFirstName = safeTrim(user.getFirstName());
+            savedLastName = safeTrim(user.getLastName());
+            savedEmail = safeTrim(user.getEmail());
+            savedBirthdate = user.getBirthdate();
+            userId = user.getUserId();
+        } else if (context != null) {
+            String[] parts = safeTrim(context.getCustomerName()).split("\\s+", 2);
+            savedFirstName = parts.length > 0 ? parts[0] : "";
+            savedLastName = parts.length > 1 ? parts[1] : "";
+            savedEmail = safeTrim(context.getEmail());
+            savedBirthdate = context.getBirthdate();
+            userId = context.getCustomerId();
         } else {
-            updatedBdayLbl.setText("Birthdate: N/A");
-            updatedAgeLbl.setText("Age: N/A");
+            return;
         }
+
+        String fullName = buildFullName(savedFirstName, savedLastName);
+        firstNameField.setText(savedFirstName);
+        lastNameField.setText(savedLastName);
+        newEmailField.setText(savedEmail);
+        setDateCombos(savedBirthdate);
+        updateProfileHeader(fullName, savedEmail, userId, savedBirthdate);
+        refreshBirthdateSection(false);
 
         if (context != null) {
             context.setCustomerName(fullName);
-            context.setEmail(u.getEmail());
-            context.setBirthdate(bday);
+            context.setEmail(savedEmail);
+            context.setBirthdate(savedBirthdate);
         }
     }
 
-    private void bindEvents() {
-        editProfileBtn.addActionListener(e -> setPanelEnabled(editProfilePanel, true));
-        editEmailBtn.addActionListener(e -> setPanelEnabled(changeEmailPanel, true));
-        editPassBtn.addActionListener(e -> setPanelEnabled(changePassPanel, true));
+    private void updateProfileHeader(
+            String fullName,
+            String email,
+            String userId,
+            LocalDate birthdate
+    ) {
+        String displayName = fullName.isEmpty() ? "Customer" : fullName;
+        nameLbl.setText(displayName);
+        avatarLbl.setIcon(createAvatarIcon(extractInitials(displayName)));
 
-        saveProfileBtn.addActionListener(e -> {
-            String first = firstNameField.getText().trim(), last = lastNameField.getText().trim();
-            String ageText = ageField.getText().trim();
-            if (first.isEmpty() || last.isEmpty()) {
-                showError("First name and last name are required.");
-                return;
-            }
-            LocalDate bday;
-            try {
-                bday = getDateFromCombos();
-            } catch (IllegalArgumentException ex) {
-                showError(ex.getMessage());
-                return;
-            }
-            Integer age = null;
-            if (!ageText.isEmpty()) {
-                try {
-                    age = Integer.parseInt(ageText);
-                    if (age <= 0) { showError("Age must be positive."); return; }
-                } catch (NumberFormatException ex) {
-                    showError("Enter a valid numeric age.");
-                    return;
-                }
-            }
-            if (bday == null && age != null) {
-                bday = LocalDate.now().minusYears(age);
-                setDateCombos(bday);
-            }
-            if (bday != null && bday.isAfter(LocalDate.now())) {
-                showError("Birthdate cannot be in the future.");
-                return;
-            }
+        headerEmailLbl.setText(email);
+        headerEmailLbl.setVisible(!email.isEmpty());
 
-            List<User> users = AuthService.loadUsers();
-            User u = currentUserRecord(users);
-            if (u == null) { showError("User not found in users.txt."); return; }
-
-            u.setFirstName(first);
-            u.setLastName(last);
-            u.setBirthdate(bday);
-            AuthService.saveUsers(users);
-            AuthService.refreshCurrentUser(u);
-
-
-            String fullName = first + " " + last;
-            if (context != null) { context.setCustomerName(fullName); context.setBirthdate(bday); }
-            int shownAge = bday != null ? Period.between(bday, LocalDate.now()).getYears() : (age != null ? age : 0);
-
-            nameLbl.setText(fullName);
-            updatedBdayLbl.setText("Birthdate: " + (bday != null ? bday : "N/A"));
-            updatedAgeLbl.setText("Age: " + (shownAge > 0 ? shownAge : "N/A"));
-            setPanelEnabled(editProfilePanel, false);
-            notifyProfileUpdated();
-            JOptionPane.showMessageDialog(mainPanel, "Profile updated.", "Success", JOptionPane.INFORMATION_MESSAGE);
-        });
-
-        saveEmailBtn.addActionListener(e -> {
-            String email = newEmailField.getText().trim();
-            if (email.isEmpty() || !email.contains("@")) {
-                showError("Enter a valid email address.");
-                return;
-            }
-            List<User> users = AuthService.loadUsers();
-            User u = currentUserRecord(users);
-            if (u == null) { showError("User not found in users.txt."); return; }
-
-            boolean emailInUse = users.stream().anyMatch(existing ->
-                    existing != null
-                            && !java.util.Objects.equals(
-                            existing.getUserId(),
-                            u.getUserId()
-                    )
-                            && existing.getEmail() != null
-                            && existing.getEmail().trim().equalsIgnoreCase(email)
-            );
-
-            if (emailInUse) {
-                showError("An account with this email already exists.");
-                return;
-            }
-
-            u.setEmail(email);
-            AuthService.saveUsers(users);
-            AuthService.refreshCurrentUser(u);
-            if (context != null) context.setEmail(email);
-
-            setPanelEnabled(changeEmailPanel, false);
-            notifyProfileUpdated();
-            JOptionPane.showMessageDialog(mainPanel, "Email updated to " + email + ".", "Success", JOptionPane.INFORMATION_MESSAGE);
-        });
-
-        savePassBtn.addActionListener(e -> {
-            String oldP = new String(oldPassField.getPassword());
-            String newP = new String(newPassField.getPassword());
-            String confP = new String(confirmPassField.getPassword());
-            if (oldP.isEmpty() || newP.isEmpty() || confP.isEmpty()) {
-                showError("All password fields are required.");
-                return;
-            }
-            if (newP.length() < AuthService.MIN_PASSWORD_LENGTH) {
-                showError(
-                        "New password must be at least "
-                                + AuthService.MIN_PASSWORD_LENGTH
-                                + " characters."
-                );
-                return;
-            }
-            if (!newP.equals(confP)) {
-                showError("New password and confirmation do not match.");
-                return;
-            }
-            List<User> users = AuthService.loadUsers();
-            User u = currentUserRecord(users);
-            if (u == null) { showError("User not found in users.txt."); return; }
-            if (!AuthService.hashPassword(oldP).equals(u.getPasswordHash())) {
-                showError("Current password is incorrect.");
-                return;
-            }
-
-            u.setPasswordHash(AuthService.hashPassword(newP));
-            AuthService.saveUsers(users);
-            AuthService.refreshCurrentUser(u);
-            oldPassField.setText(""); newPassField.setText(""); confirmPassField.setText("");
-            setPanelEnabled(changePassPanel, false);
-            JOptionPane.showMessageDialog(mainPanel, "Password updated.", "Success", JOptionPane.INFORMATION_MESSAGE);
-        });
+        String safeId = safeTrim(userId);
+        customerIdBadgeLbl.setText(safeId.isEmpty() ? "Customer" : "ID: " + safeId);
+        roleBadgeLbl.setText(context != null ? context.getRole() : "Customer");
+        birthSummaryLbl.setText(
+                birthdate == null
+                        ? "Birthdate not set"
+                        : "Born " + birthdate.format(BIRTHDATE_FORMAT)
+                        + " · Age " + calculateAge(birthdate)
+        );
     }
 
-    private void showError(String msg) {
-        JOptionPane.showMessageDialog(mainPanel, msg, "Validation Error", JOptionPane.ERROR_MESSAGE);
+    private void bindEvents() {
+        editProfileBtn.addActionListener(e -> {
+            setProfileEditing(true);
+            firstNameField.requestFocusInWindow();
+        });
+        cancelProfileBtn.addActionListener(e -> {
+            firstNameField.setText(savedFirstName);
+            lastNameField.setText(savedLastName);
+            setDateCombos(savedBirthdate);
+            setProfileEditing(false);
+        });
+        saveProfileBtn.addActionListener(e -> handleSaveProfile());
+
+        editEmailBtn.addActionListener(e -> {
+            setEmailEditing(true);
+            newEmailField.requestFocusInWindow();
+        });
+        cancelEmailBtn.addActionListener(e -> {
+            newEmailField.setText(savedEmail);
+            setEmailEditing(false);
+        });
+        saveEmailBtn.addActionListener(e -> handleSaveEmail());
+
+        editPassBtn.addActionListener(e -> {
+            setPasswordEditing(true);
+            oldPassField.requestFocusInWindow();
+        });
+        cancelPassBtn.addActionListener(e -> {
+            clearPasswordFields();
+            setPasswordEditing(false);
+        });
+        savePassBtn.addActionListener(e -> handleSavePassword());
+    }
+
+    private void handleSaveProfile() {
+        String first = firstNameField.getText().trim();
+        String last = lastNameField.getText().trim();
+        if (first.isEmpty() || last.isEmpty()) {
+            showDialog("First name and last name are required.", "Validation Error",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        LocalDate finalBirthdate = savedBirthdate;
+        if (finalBirthdate == null) {
+            try {
+                finalBirthdate = getDateFromCombos();
+            } catch (IllegalArgumentException ex) {
+                showDialog(ex.getMessage(), "Validation Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            if (finalBirthdate != null && finalBirthdate.isAfter(LocalDate.now())) {
+                showDialog("Birthdate cannot be in the future.", "Validation Error",
+                        JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+        }
+
+        List<User> users = AuthService.loadUsers();
+        User user = currentUserRecord(users);
+        if (user == null) {
+            showDialog("User not found in users.txt.", "Validation Error",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        user.setFirstName(first);
+        user.setLastName(last);
+        user.setBirthdate(finalBirthdate);
+        AuthService.saveUsers(users);
+        AuthService.refreshCurrentUser(user);
+
+        savedFirstName = first;
+        savedLastName = last;
+        savedBirthdate = finalBirthdate;
+        String fullName = buildFullName(first, last);
+
+        if (context != null) {
+            context.setCustomerName(fullName);
+            context.setBirthdate(finalBirthdate);
+        }
+
+        updateProfileHeader(fullName, savedEmail, user.getUserId(), savedBirthdate);
+        setProfileEditing(false);
+        notifyProfileUpdated();
+        showDialog("Profile updated.", "Success", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private void handleSaveEmail() {
+        String email = newEmailField.getText().trim();
+        if (email.isEmpty() || !email.contains("@") || !email.contains(".")) {
+            showDialog("Enter a valid email address.", "Validation Error",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        List<User> users = AuthService.loadUsers();
+        User user = currentUserRecord(users);
+        if (user == null) {
+            showDialog("User not found in users.txt.", "Validation Error",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        boolean emailInUse = users.stream().anyMatch(existing ->
+                existing != null
+                        && !Objects.equals(existing.getUserId(), user.getUserId())
+                        && existing.getEmail() != null
+                        && existing.getEmail().trim().equalsIgnoreCase(email)
+        );
+        if (emailInUse) {
+            showDialog("An account with this email already exists.", "Validation Error",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        user.setEmail(email);
+        AuthService.saveUsers(users);
+        AuthService.refreshCurrentUser(user);
+
+        savedEmail = email;
+        if (context != null) {
+            context.setEmail(email);
+        }
+
+        updateProfileHeader(
+                buildFullName(savedFirstName, savedLastName),
+                savedEmail,
+                user.getUserId(),
+                savedBirthdate
+        );
+        setEmailEditing(false);
+        notifyProfileUpdated();
+        showDialog("Email updated to " + email + ".", "Success", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private void handleSavePassword() {
+        String currentPassword = new String(oldPassField.getPassword());
+        String newPassword = new String(newPassField.getPassword());
+        String confirmPassword = new String(confirmPassField.getPassword());
+
+        if (currentPassword.isEmpty() || newPassword.isEmpty() || confirmPassword.isEmpty()) {
+            showDialog("All password fields are required.", "Validation Error",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        if (newPassword.length() < AuthService.MIN_PASSWORD_LENGTH) {
+            showDialog(
+                    "New password must be at least "
+                            + AuthService.MIN_PASSWORD_LENGTH
+                            + " characters.",
+                    "Validation Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+            return;
+        }
+        if (!newPassword.equals(confirmPassword)) {
+            showDialog("New password and confirmation do not match.", "Validation Error",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        List<User> users = AuthService.loadUsers();
+        User user = currentUserRecord(users);
+        if (user == null) {
+            showDialog("User not found in users.txt.", "Validation Error",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        if (!AuthService.hashPassword(currentPassword).equals(user.getPasswordHash())) {
+            showDialog("Current password is incorrect.", "Validation Error",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        user.setPasswordHash(AuthService.hashPassword(newPassword));
+        AuthService.saveUsers(users);
+        AuthService.refreshCurrentUser(user);
+
+        clearPasswordFields();
+        setPasswordEditing(false);
+        showDialog("Password updated.", "Success", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private void clearPasswordFields() {
+        oldPassField.setText("");
+        newPassField.setText("");
+        confirmPassField.setText("");
+    }
+
+    private String formatBirthdateWithAge(LocalDate birthdate) {
+        return birthdate == null
+                ? "Not set"
+                : birthdate.format(BIRTHDATE_FORMAT) + " (Age " + calculateAge(birthdate) + ")";
+    }
+
+    private int calculateAge(LocalDate birthdate) {
+        return birthdate == null
+                ? 0
+                : Math.max(0, Period.between(birthdate, LocalDate.now()).getYears());
+    }
+
+    private String buildFullName(String first, String last) {
+        return (safeTrim(first) + " " + safeTrim(last)).trim();
+    }
+
+    private String safeTrim(String value) {
+        return value == null ? "" : value.trim();
+    }
+
+    private String extractInitials(String fullName) {
+        if (fullName == null || fullName.isBlank()) {
+            return "C";
+        }
+        String[] parts = fullName.trim().split("\\s+");
+        String firstInitial = parts[0].substring(0, 1);
+        if (parts.length == 1) {
+            return firstInitial.toUpperCase(Locale.ROOT);
+        }
+        String lastInitial = parts[parts.length - 1].substring(0, 1);
+        return (firstInitial + lastInitial).toUpperCase(Locale.ROOT);
+    }
+
+    private Icon createAvatarIcon(String initials) {
+        int ringPad = 3;
+        int totalSize = AVATAR_SIZE + ringPad * 2;
+        BufferedImage img = new BufferedImage(totalSize, totalSize, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2 = img.createGraphics();
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2.setRenderingHint(
+                RenderingHints.KEY_TEXT_ANTIALIASING,
+                RenderingHints.VALUE_TEXT_ANTIALIAS_ON
+        );
+
+        g2.setColor(PaymentThemeHelper.tint(Theme.PRIMARY, 0.84));
+        g2.fill(new Ellipse2D.Double(0.5, 0.5, totalSize - 1.0, totalSize - 1.0));
+
+        g2.setColor(Theme.PRIMARY);
+        g2.fill(new Ellipse2D.Double(ringPad, ringPad, AVATAR_SIZE, AVATAR_SIZE));
+
+        g2.setFont(Theme.HEADING.deriveFont(Font.BOLD, 18f));
+        g2.setColor(Theme.CARD);
+        FontMetrics fm = g2.getFontMetrics();
+        int textX = (totalSize - fm.stringWidth(initials)) / 2;
+        int textY = (totalSize - fm.getHeight()) / 2 + fm.getAscent();
+        g2.drawString(initials, textX, textY);
+
+        g2.dispose();
+        return new ImageIcon(img);
+    }
+
+    private Icon createLockIcon(Color color) {
+        int size = 16;
+        BufferedImage img = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2 = img.createGraphics();
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2.setColor(color);
+        g2.setStroke(new BasicStroke(1.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g2.draw(new Arc2D.Double(4.5, 2.2, 7.0, 7.5, 0.0, 180.0, Arc2D.OPEN));
+        g2.draw(new RoundRectangle2D.Double(3.0, 7.2, 10.0, 6.8, 2.5, 2.5));
+        g2.dispose();
+        return new ImageIcon(img);
+    }
+
+    private void showDialog(String message, String title, int type) {
+        JOptionPane.showMessageDialog(mainPanel, message, title, type);
     }
 
     private void notifyProfileUpdated() {
