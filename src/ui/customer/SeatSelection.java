@@ -173,7 +173,7 @@ public class SeatSelection {
     private void wireActions() {
         backBtn.addActionListener(e -> navigate(
                 new MovieDetail(context).getMainPanel(),
-                "Movie Ticket Booking System - Movie Detail",
+                "Callisto - Movie Detail",
                 720,
                 680
         ));
@@ -345,9 +345,9 @@ public class SeatSelection {
 
         navigate(
                 new BookingSummary(context).getMainPanel(),
-                "Movie Ticket Booking System - Booking Summary",
-                560,
-                440
+                "Callisto - Booking Summary",
+                640,
+                520
         );
     }
 

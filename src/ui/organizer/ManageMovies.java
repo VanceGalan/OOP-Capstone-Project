@@ -76,13 +76,13 @@ public class ManageMovies {
     private void bindEvents() {
         backBtn.addActionListener(e -> OrganizerContext.navigateTo(
                 mainPanel,
-                "Movie Ticket Booking System - Organizer Dashboard",
+                "Callisto - Organizer Dashboard",
                 new OrganizerDashboard(context).getMainPanel()
         ));
 
         addMovieBtn.addActionListener(e -> OrganizerContext.navigateTo(
                 mainPanel,
-                "Movie Ticket Booking System - Add Movie",
+                "Callisto - Add Movie",
                 new AddEditMovie(context, null).getMainPanel()
         ));
 
@@ -115,7 +115,7 @@ public class ManageMovies {
     private void handleEditMovie(Movie movie) {
         OrganizerContext.navigateTo(
                 mainPanel,
-                "Movie Ticket Booking System - Edit Movie",
+                "Callisto - Edit Movie",
                 new AddEditMovie(context, movie).getMainPanel()
         );
     }

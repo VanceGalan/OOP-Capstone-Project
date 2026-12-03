@@ -3,15 +3,12 @@ package ui.customer;
 import model.Screening;
 import service.SeatService;
 import ui.payment.PaymentThemeHelper;
-import util.PosterImageLoader;
 import util.Theme;
 
 import javax.swing.*;
-import javax.swing.border.Border;
 import java.awt.*;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
-import java.awt.geom.RoundRectangle2D;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -79,7 +76,7 @@ public class MovieDetail {
             new TreeMap<>();
     private final Map<LocalDate, JToggleButton> dateButtons = new LinkedHashMap<>();
 
-    private ViewportContentPanel viewportContentPanel;
+    private CustomerUiHelper.ViewportContentPanel viewportContentPanel;
     private LocalDate selectedDate;
     private int lastLeftMargin = -1;
     private int lastRightMargin = -1;
@@ -110,14 +107,15 @@ public class MovieDetail {
 
         PaymentThemeHelper.styleSecondaryButton(backBtn);
         backBtn.setText("← Back to Browse");
-        backBtn.addActionListener(e -> navigate(
+        backBtn.addActionListener(e -> CustomerUiHelper.navigateTo(
+                mainPanel,
                 new CustomerDashboard(context).getMainPanel(),
-                "Movie Ticket Booking System - Browse Movies",
+                "Callisto - Browse Movies",
                 WINDOW_WIDTH,
                 WINDOW_HEIGHT
         ));
 
-        stylePaddedCard(heroCardPanel, 16, 18);
+        CustomerUiHelper.stylePaddedCard(heroCardPanel, 16, 18);
 
         posterHolderPanel.setOpaque(false);
         movieInfoPanel.setOpaque(false);
@@ -125,35 +123,16 @@ public class MovieDetail {
         metaRowPanel.setOpaque(false);
         synopsisSectionPanel.setOpaque(false);
 
-        movieTitleArea.setFont(Theme.TITLE);
-        movieTitleArea.setForeground(Theme.TEXT);
-        movieTitleArea.setOpaque(false);
-        movieTitleArea.setEditable(false);
-        movieTitleArea.setFocusable(false);
-        movieTitleArea.setLineWrap(true);
-        movieTitleArea.setWrapStyleWord(true);
-        movieTitleArea.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 8));
-        movieTitleArea.setRows(1);
-        movieTitleArea.setColumns(1);
-
+        CustomerUiHelper.styleReadOnlyTextArea(movieTitleArea, Theme.TITLE, Theme.TEXT, 8);
         heroDivider.setForeground(PaymentThemeHelper.borderColor());
 
         synopsisHeadingLbl.setText("SYNOPSIS");
         synopsisHeadingLbl.setFont(Theme.SMALL.deriveFont(Font.BOLD, 11f));
         synopsisHeadingLbl.setForeground(Theme.MUTED);
 
-        synopsisArea.setFont(Theme.BODY);
-        synopsisArea.setForeground(Theme.TEXT);
-        synopsisArea.setOpaque(false);
-        synopsisArea.setEditable(false);
-        synopsisArea.setFocusable(false);
-        synopsisArea.setLineWrap(true);
-        synopsisArea.setWrapStyleWord(true);
-        synopsisArea.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 12));
-        synopsisArea.setRows(1);
-        synopsisArea.setColumns(1);
+        CustomerUiHelper.styleReadOnlyTextArea(synopsisArea, Theme.BODY, Theme.TEXT, 12);
 
-        stylePaddedCard(showtimesCardPanel, 16, 18);
+        CustomerUiHelper.stylePaddedCard(showtimesCardPanel, 16, 18);
 
         showtimesHeaderPanel.setOpaque(false);
         showtimesBodyPanel.setOpaque(false);
@@ -181,7 +160,7 @@ public class MovieDetail {
         hallsListPanel.setOpaque(false);
         hallsListPanel.setLayout(new BoxLayout(hallsListPanel, BoxLayout.Y_AXIS));
 
-        viewportContentPanel = new ViewportContentPanel();
+        viewportContentPanel = new CustomerUiHelper.ViewportContentPanel();
         viewportContentPanel.setBackground(Theme.BACKGROUND);
         viewportContentPanel.add(scrollContentPanel, BorderLayout.NORTH);
 
@@ -200,13 +179,6 @@ public class MovieDetail {
         applyMargins(MIN_SIDE_MARGIN, MIN_SIDE_MARGIN);
     }
 
-    private void stylePaddedCard(JPanel panel, int padV, int padH) {
-        PaymentThemeHelper.styleCardPanel(panel);
-        Border outer = panel.getBorder();
-        Border inner = BorderFactory.createEmptyBorder(padV, padH, padV, padH);
-        panel.setBorder(outer != null ? BorderFactory.createCompoundBorder(outer, inner) : inner);
-    }
-
     private void showMissingMovieState() {
         cardsStackPanel.removeAll();
         JLabel message = new JLabel(
@@ -223,16 +195,13 @@ public class MovieDetail {
 
     private void populateMovieHero() {
         posterHolderPanel.removeAll();
-        Icon posterIcon = PosterImageLoader.loadCoverIcon(
+        CustomerUiHelper.PosterView posterBox = CustomerUiHelper.createPosterView(
                 movie.posterPath(),
+                movie.title(),
+                CustomerUiHelper.selectFallbackColor(movie.title()),
                 POSTER_WIDTH,
                 POSTER_HEIGHT,
                 POSTER_RADIUS
-        );
-        PosterBox posterBox = new PosterBox(
-                posterIcon,
-                movie.title(),
-                selectFallbackColor(movie.title())
         );
         posterHolderPanel.add(posterBox, BorderLayout.NORTH);
 
@@ -240,7 +209,9 @@ public class MovieDetail {
 
         metaRowPanel.removeAll();
         metaRowPanel.setLayout(new BoxLayout(metaRowPanel, BoxLayout.X_AXIS));
-        JLabel ratingBadge = createRatingBadge(movie.rating());
+        JLabel ratingBadge = CustomerUiHelper.createRatingBadge(
+                movie.rating(), RATING_BADGE_HEIGHT, 10.5f, 2, 6
+        );
         JLabel metaLbl = new JLabel(movie.meta());
         metaLbl.setFont(Theme.BODY);
         metaLbl.setForeground(Theme.MUTED);
@@ -255,20 +226,6 @@ public class MovieDetail {
                 ? "No synopsis available for this movie."
                 : movie.synopsis().trim();
         synopsisArea.setText(synopsis);
-    }
-
-    private JLabel createRatingBadge(String rating) {
-        JLabel badge = new JLabel();
-        Icon imageIcon = PosterImageLoader.loadRatingBadgeIcon(rating, RATING_BADGE_HEIGHT);
-        if (imageIcon != null) {
-            badge.setIcon(imageIcon);
-            badge.setOpaque(false);
-            return badge;
-        }
-        PaymentThemeHelper.styleRatingBadge(badge, rating);
-        badge.setFont(Theme.SMALL.deriveFont(Font.BOLD, 10.5f));
-        badge.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
-        return badge;
     }
 
     private void loadShowtimes() {
@@ -483,7 +440,7 @@ public class MovieDetail {
         }
         header.add(Box.createHorizontalGlue());
 
-        JPanel timesRow = new JPanel(new FlushWrapLayout(10, 10));
+        JPanel timesRow = new JPanel(new CustomerUiHelper.FlushWrapLayout(10, 10, 600));
         timesRow.setOpaque(false);
         for (CustomerContext.ScreeningItem item : hallScreenings) {
             timesRow.add(createTimeButton(item, !uniformPrice));
@@ -574,9 +531,10 @@ public class MovieDetail {
         if (context != null) {
             context.setSelectedScreening(item);
         }
-        navigate(
+        CustomerUiHelper.navigateTo(
+                mainPanel,
                 new SeatSelection(context).getMainPanel(),
-                "Movie Ticket Booking System - Seat Selection",
+                "Callisto - Seat Selection",
                 700,
                 580
         );
@@ -657,226 +615,5 @@ public class MovieDetail {
         ));
         viewportContentPanel.revalidate();
         viewportContentPanel.repaint();
-    }
-
-    private Color selectFallbackColor(String seed) {
-        Color[] palette = {
-                Theme.PRIMARY,
-                PaymentThemeHelper.darken(Theme.SUCCESS, 0.72),
-                PaymentThemeHelper.darken(Theme.WARNING, 0.75),
-                PaymentThemeHelper.darken(Theme.TEXT, 0.90)
-        };
-        if (seed == null || seed.isBlank()) {
-            return palette[0];
-        }
-        return palette[Math.abs(seed.hashCode()) % palette.length];
-    }
-
-    private void navigate(JPanel panel, String title, int width, int height) {
-        JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(mainPanel);
-        if (frame == null) {
-            return;
-        }
-        frame.setTitle(title);
-        frame.setContentPane(panel);
-        frame.setSize(width, height);
-        frame.setLocationRelativeTo(null);
-        frame.revalidate();
-        frame.repaint();
-    }
-
-    private static final class ViewportContentPanel extends JPanel implements Scrollable {
-        private ViewportContentPanel() {
-            super(new BorderLayout());
-        }
-
-        @Override
-        public Dimension getPreferredScrollableViewportSize() {
-            return getPreferredSize();
-        }
-
-        @Override
-        public int getScrollableUnitIncrement(Rectangle visibleRect, int orientation, int direction) {
-            return 18;
-        }
-
-        @Override
-        public int getScrollableBlockIncrement(Rectangle visibleRect, int orientation, int direction) {
-            return Math.max(36, visibleRect.height - 36);
-        }
-
-        @Override
-        public boolean getScrollableTracksViewportWidth() {
-            return true;
-        }
-
-        @Override
-        public boolean getScrollableTracksViewportHeight() {
-            Container parent = getParent();
-            return parent != null && getPreferredSize().height < parent.getHeight();
-        }
-    }
-
-    private static final class PosterBox extends JPanel {
-        private final Icon posterIcon;
-        private final String fallbackTitle;
-        private final Color fallbackColor;
-
-        private PosterBox(Icon posterIcon, String fallbackTitle, Color fallbackColor) {
-            this.posterIcon = posterIcon;
-            this.fallbackTitle = fallbackTitle;
-            this.fallbackColor = fallbackColor;
-            setOpaque(false);
-            setPreferredSize(new Dimension(POSTER_WIDTH, POSTER_HEIGHT));
-        }
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            super.paintComponent(g);
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(
-                    RenderingHints.KEY_ANTIALIASING,
-                    RenderingHints.VALUE_ANTIALIAS_ON
-            );
-            g2.setRenderingHint(
-                    RenderingHints.KEY_TEXT_ANTIALIASING,
-                    RenderingHints.VALUE_TEXT_ANTIALIAS_ON
-            );
-
-            if (posterIcon != null) {
-                posterIcon.paintIcon(this, g2, 0, 0);
-            } else {
-                g2.setColor(fallbackColor);
-                g2.fill(new RoundRectangle2D.Double(
-                        0, 0, POSTER_WIDTH, POSTER_HEIGHT, POSTER_RADIUS, POSTER_RADIUS
-                ));
-                paintFallbackTitle(g2);
-            }
-
-            g2.setColor(PaymentThemeHelper.borderColor());
-            g2.setStroke(new BasicStroke(1.0f));
-            g2.draw(new RoundRectangle2D.Double(
-                    0.5, 0.5, POSTER_WIDTH - 1.0, POSTER_HEIGHT - 1.0, POSTER_RADIUS, POSTER_RADIUS
-            ));
-            g2.dispose();
-        }
-
-        private void paintFallbackTitle(Graphics2D g2) {
-            g2.setColor(Theme.CARD);
-            g2.setFont(Theme.BODY.deriveFont(Font.BOLD, 12f));
-            FontMetrics fm = g2.getFontMetrics();
-            String text = fallbackTitle == null ? "" : fallbackTitle.trim();
-            int maxW = POSTER_WIDTH - 16;
-            if (fm.stringWidth(text) > maxW) {
-                while (text.length() > 1 && fm.stringWidth(text + "...") > maxW) {
-                    text = text.substring(0, text.length() - 1).trim();
-                }
-                text = text + "...";
-            }
-            int tx = (POSTER_WIDTH - fm.stringWidth(text)) / 2;
-            int ty = (POSTER_HEIGHT - fm.getHeight()) / 2 + fm.getAscent();
-            g2.drawString(text, tx, ty);
-        }
-    }
-
-    private static final class FlushWrapLayout implements LayoutManager {
-        private final int hgap;
-        private final int vgap;
-
-        private FlushWrapLayout(int hgap, int vgap) {
-            this.hgap = hgap;
-            this.vgap = vgap;
-        }
-
-        @Override
-        public void addLayoutComponent(String name, Component comp) {
-        }
-
-        @Override
-        public void removeLayoutComponent(Component comp) {
-        }
-
-        @Override
-        public Dimension preferredLayoutSize(Container target) {
-            return computeSize(target);
-        }
-
-        @Override
-        public Dimension minimumLayoutSize(Container target) {
-            return computeSize(target);
-        }
-
-        @Override
-        public void layoutContainer(Container target) {
-            synchronized (target.getTreeLock()) {
-                Insets insets = target.getInsets();
-                int maxWidth = Math.max(1, target.getWidth() - insets.left - insets.right);
-                int x = insets.left;
-                int y = insets.top;
-                int rowHeight = 0;
-
-                for (int i = 0; i < target.getComponentCount(); i++) {
-                    Component comp = target.getComponent(i);
-                    if (!comp.isVisible()) {
-                        continue;
-                    }
-                    Dimension d = comp.getPreferredSize();
-                    if (x > insets.left && (x - insets.left) + d.width > maxWidth) {
-                        x = insets.left;
-                        y += rowHeight + vgap;
-                        rowHeight = 0;
-                    }
-                    comp.setBounds(x, y, d.width, d.height);
-                    x += d.width + hgap;
-                    rowHeight = Math.max(rowHeight, d.height);
-                }
-            }
-        }
-
-        private Dimension computeSize(Container target) {
-            synchronized (target.getTreeLock()) {
-                int targetWidth = target.getWidth();
-                Container p = target.getParent();
-                while (targetWidth <= 0 && p != null) {
-                    targetWidth = p.getWidth();
-                    p = p.getParent();
-                }
-                if (targetWidth <= 0) {
-                    targetWidth = 600;
-                }
-
-                Insets insets = target.getInsets();
-                int maxWidth = Math.max(1, targetWidth - insets.left - insets.right);
-                int x = 0;
-                int totalHeight = 0;
-                int rowHeight = 0;
-                int maxRowWidth = 0;
-
-                for (int i = 0; i < target.getComponentCount(); i++) {
-                    Component comp = target.getComponent(i);
-                    if (!comp.isVisible()) {
-                        continue;
-                    }
-                    Dimension d = comp.getPreferredSize();
-                    if (x > 0 && x + d.width > maxWidth) {
-                        maxRowWidth = Math.max(maxRowWidth, x - hgap);
-                        totalHeight += rowHeight + vgap;
-                        x = 0;
-                        rowHeight = 0;
-                    }
-                    x += d.width + hgap;
-                    rowHeight = Math.max(rowHeight, d.height);
-                }
-
-                if (x > 0) {
-                    maxRowWidth = Math.max(maxRowWidth, x - hgap);
-                }
-                totalHeight += rowHeight;
-                return new Dimension(
-                        maxRowWidth + insets.left + insets.right,
-                        totalHeight + insets.top + insets.bottom
-                );
-            }
-        }
     }
 }

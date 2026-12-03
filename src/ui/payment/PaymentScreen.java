@@ -397,7 +397,7 @@ public class PaymentScreen {
     private void openTicketScreen(CheckoutResult result){
         JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(mainPanel);
         if (frame != null){
-            frame.setTitle("Movie Ticket Booking System - Ticket");
+            frame.setTitle("Callisto - Ticket");
             frame.setContentPane(new TicketScreen(result).getMainPanel());
             frame.pack();
             frame.setLocationRelativeTo(null);

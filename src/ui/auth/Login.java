@@ -42,7 +42,7 @@ public class Login {
         emailField.putClientProperty("FlatLaf.style", "arc: 10");
         passwordField.setFont(Theme.BODY);
         passwordField.setPreferredSize(new Dimension(-1, 34));
-        passwordField.putClientProperty("FlatLaf.style", "arc: 10");
+        passwordField.putClientProperty("FlatLaf.style", "arc: 10; showRevealButton: true");
 
         Theme.stylePrimaryButton(loginBtn);
         loginBtn.setPreferredSize(new Dimension(-1, 34));
@@ -88,7 +88,7 @@ public class Login {
             if (frame == null) {
                 return;
             }
-            frame.setTitle("Movie Ticket Booking System - Register");
+            frame.setTitle("Callisto - Register");
             frame.setContentPane(new Register().getMainPanel());
             frame.pack();
             frame.setLocationRelativeTo(null);

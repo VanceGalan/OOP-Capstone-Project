@@ -346,7 +346,7 @@ public class AddEditMovie {
     private void navigateBack() {
         OrganizerContext.navigateTo(
                 mainPanel,
-                "Movie Ticket Booking System - Manage Movies",
+                "Callisto - Manage Movies",
                 new ManageMovies(context).getMainPanel()
         );
     }

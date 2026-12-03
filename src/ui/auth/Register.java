@@ -60,6 +60,7 @@ public class Register {
         styleInput(lastNameField, "Last name");
         styleInput(emailField, "you@example.com");
         styleInput(passwordField, "At least 8 characters");
+        passwordField.putClientProperty("FlatLaf.style", "arc: 10; showRevealButton: true");
 
         for (JComboBox<?> combo : new JComboBox<?>[]{monthCombo, dayCombo, yearCombo}) {
             combo.setFont(Theme.BODY);
@@ -67,6 +68,8 @@ public class Register {
             combo.putClientProperty("FlatLaf.style", "arc: 10");
         }
 
+        termsCheckBox.setText("I agree to the Terms & Conditions");
+        termsCheckBox.setMnemonic(0);
         termsCheckBox.setFont(Theme.SMALL);
         termsCheckBox.setForeground(Theme.MUTED);
         termsCheckBox.setOpaque(false);
@@ -198,7 +201,7 @@ public class Register {
         if (frame == null) {
             return;
         }
-        frame.setTitle("Movie Ticket Booking System - Login");
+        frame.setTitle("Callisto - Login");
         frame.setContentPane(new Login().getMainPanel());
         frame.pack();
         frame.setLocationRelativeTo(null);

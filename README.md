@@ -1,4 +1,4 @@
-# Movie Ticket Booking System
+# Callisto - Movie Ticket Booking System
 
 ## Project Overview
 
@@ -57,7 +57,7 @@ The full source-derived diagram is in [UML.md](UML.md).
 3. Find the `main()` method.
 4. Right-click inside the editor.
 5. Select **Run 'Main.main()'**.
-6. Wait for the Movie Ticket Booking System login window to appear.
+6. Wait for the Callisto login window to appear.
 
 **Important:** Always run the application using `Main.java`, which serves as the main entry point of the system.
 
