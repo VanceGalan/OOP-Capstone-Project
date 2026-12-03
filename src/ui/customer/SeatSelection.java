@@ -346,8 +346,8 @@ public class SeatSelection {
         navigate(
                 new BookingSummary(context).getMainPanel(),
                 "Movie Ticket Booking System - Booking Summary",
-                560,
-                440
+                640,
+                520
         );
     }
 
