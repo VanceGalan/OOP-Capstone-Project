@@ -1,0 +1,3 @@
+MOV-001|The Hunger Games: Sunrise on the Reaping|Action|158|PG-13|Revisit the world of Panem 24 years before the events of The Hunger Games, starting on the morning of the reaping of the 50th Hunger Games, also known as the Second Quarter Quell.|data/posters/MOV-001.jpg
+MOV-002|Apol of My Ai|Comedy|93|PG|Apol is only a child, but in his heart he is already a capable adult. Growing up gets real when he falls for his choir teacher.|data/posters/MOV-002.jpeg
+MOV-003|Avengers: Doomsday|Sci-Fi|165|PG|Heroes from three different worlds must unite when they are thrust together to confront a catastrophic danger that could destroy everything they know.|data/posters/MOV-003.jpeg

@@ -1,0 +1,8 @@
+SCR-001|MOV-001|2026-12-04T10:00:00|Hall 1|320.00|Rejected|U-002|The hall is already booked at this time. Please select another date and time.
+SCR-002|MOV-001|2026-12-05T12:30:00|Hall 1|320.00|Pending|U-002|
+SCR-003|MOV-001|2026-12-04T14:00:00|Hall 3|320.00|Approved|U-002|
+SCR-004|MOV-002|2026-12-07T23:00:00|Hall 2|320.00|Pending|U-002|
+SCR-005|MOV-002|2026-12-09T19:00:00|Hall 2|320.00|Approved|U-002|
+SCR-006|MOV-002|2026-12-10T16:30:00|Hall 2|320.00|Approved|U-002|
+SCR-007|MOV-003|2026-12-13T16:30:00|Hall 3|350.00|Approved|U-002|
+SCR-008|MOV-003|2026-12-14T10:00:00|Hall 3|350.00|Rejected|U-002|Move this to an earlier date.
