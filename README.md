@@ -190,3 +190,9 @@ The customer flow connects movie browsing and details to seat selection, booking
 | Design patterns | Strategy, Facade, and role-based simple factory are present. |
 
 Two implementation limits to keep in mind: payment success is simulated locally without a payment provider, and `Payment.refundPay()` currently returns `false`; approved refunds are applied by changing the saved booking/payment statuses through `RefundRequestService` and `PaymentFileStore`.
+
+
+# UML Class Diagram
+
+<img width="11055" height="5224" alt="mermaid-diagram-2026-12-03-102122" src="https://github.com/user-attachments/assets/d24c0999-b6c0-4cbf-9dad-741197bb2b67" />
+
