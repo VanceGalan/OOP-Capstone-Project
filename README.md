@@ -110,7 +110,7 @@ OOP-Capstone-Project/
 |---:|---|
 | 1 | Gabriel Kazuki Shima |
 | 2 | Vance Menard Galan |
-| 3 | Lance Drake Hom ecillo |
+| 3 | Lance Drake Homecillo |
 | 4 | Jupiter Baliguat |
 
 ## Four OOP Principles
