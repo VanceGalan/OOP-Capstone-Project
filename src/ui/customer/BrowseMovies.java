@@ -517,8 +517,8 @@ public class BrowseMovies {
         navigate(
                 new MovieDetail(context).getMainPanel(),
                 "Movie Ticket Booking System - Movie Detail",
-                720,
-                680
+                900,
+                600
         );
     }
 
