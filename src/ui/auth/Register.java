@@ -67,6 +67,8 @@ public class Register {
             combo.putClientProperty("FlatLaf.style", "arc: 10");
         }
 
+        termsCheckBox.setText("I agree to the Terms & Conditions");
+        termsCheckBox.setMnemonic(0);
         termsCheckBox.setFont(Theme.SMALL);
         termsCheckBox.setForeground(Theme.MUTED);
         termsCheckBox.setOpaque(false);
