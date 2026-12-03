@@ -22,7 +22,6 @@ public class BrowseMovies {
     private JPanel mainPanel;// = new JPanel(new BorderLayout(0, 12));
     private JPanel topRowPanel;// = new JPanel(new BorderLayout(8, 0));
     private JPanel cardsGridPanel;// = new JPanel(new GridLayout(0, 3, 12, 12));
-    private JButton backBtn;
     private JTextField searchField;
     private JPanel chipRowPanel;
     private JPanel filterPanel;// = new JPanel(new BorderLayout(0, 8));
@@ -74,11 +73,6 @@ public class BrowseMovies {
         mainPanel.setBackground(Theme.BACKGROUND);
         mainPanel.setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
 
-        Theme.styleSecondaryButton(backBtn);
-        backBtn.setText(" ← Dashboard ");
-        backBtn.addActionListener(e -> navigate(new CustomerDashboard(context).getMainPanel(),
-                "Movie Ticket Booking System - Customer Dashboard", 900, 600));
-
         searchField.putClientProperty("JTextField.placeholderText", "Search movies...");
         searchField.setPreferredSize(new Dimension(240, 32));
         searchField.getDocument().addDocumentListener(new DocumentListener() {
@@ -92,7 +86,6 @@ public class BrowseMovies {
 
         topRowPanel.setLayout(new BorderLayout(8, 0));
         topRowPanel.setBackground(Theme.BACKGROUND);
-        topRowPanel.add(backBtn, BorderLayout.WEST);
         topRowPanel.add(searchField, BorderLayout.CENTER);
 
         chipRowPanel.setLayout(new FlowLayout(FlowLayout.LEFT, 8, 0));

@@ -15,25 +15,28 @@ import java.util.List;
 import java.util.Locale;
 
 public class MyProfile {
-    private static final int WINDOW_WIDTH = 900;
-    private static final int WINDOW_HEIGHT = 600;
-
     private JPanel secPanel, profilePanel, editProfilePanel, changeEmailPanel, changePassPanel, mainPanel;
     private JLabel nameLbl, detailsLbl, editProfileLbl, lastNameLbl, ageLbl, birthdateLbl, firstNameLbl;
     private JLabel changeLbl, newEmailLbl, newPassLbl, confirmPassLbl, oldPassLbl, updatedBdayLbl, updatedAgeLbl;
     private JTextField firstNameField, lastNameField, ageField, newEmailField;
     private JPasswordField oldPassField, newPassField, confirmPassField;
-    private JButton saveProfileBtn, saveEmailBtn, savePassBtn, backButton, editProfileBtn, editEmailBtn, editPassBtn;
+    private JButton saveProfileBtn, saveEmailBtn, savePassBtn, editProfileBtn, editEmailBtn, editPassBtn;
     private JComboBox<String> yearCombo, dayCombo, monthCombo;
 
     private final CustomerContext context;
+    private final Runnable onProfileUpdated;
 
     public MyProfile() {
-        this(null);
+        this(null, null);
     }
 
     public MyProfile(CustomerContext context) {
+        this(context, null);
+    }
+
+    public MyProfile(CustomerContext context, Runnable onProfileUpdated) {
         this.context = context;
+        this.onProfileUpdated = onProfileUpdated;
         Theme.applyTheme();
         applyStyles();
         initCombos();
@@ -73,7 +76,6 @@ public class MyProfile {
 
         changePassPanel.setBackground(Theme.CARD);
         changePassPanel.putClientProperty("FlatLaf.style", "arc: 16; border: 1,1,1,1,#E2E8F0,1,16");
-        backButton.setText("← Dashboard");
         editProfileBtn.setText("Edit Profile");
         editEmailBtn.setText("Edit Email");
         editPassBtn.setText("Edit Password");
@@ -197,7 +199,6 @@ public class MyProfile {
     }
 
     private void bindEvents() {
-        backButton.addActionListener(e -> returnToDashboard());
         editProfileBtn.addActionListener(e -> setPanelEnabled(editProfilePanel, true));
         editEmailBtn.addActionListener(e -> setPanelEnabled(changeEmailPanel, true));
         editPassBtn.addActionListener(e -> setPanelEnabled(changePassPanel, true));
@@ -254,6 +255,7 @@ public class MyProfile {
             updatedBdayLbl.setText("Birthdate: " + (bday != null ? bday : "N/A"));
             updatedAgeLbl.setText("Age: " + (shownAge > 0 ? shownAge : "N/A"));
             setPanelEnabled(editProfilePanel, false);
+            notifyProfileUpdated();
             JOptionPane.showMessageDialog(mainPanel, "Profile updated.", "Success", JOptionPane.INFORMATION_MESSAGE);
         });
 
@@ -288,6 +290,7 @@ public class MyProfile {
             if (context != null) context.setEmail(email);
 
             setPanelEnabled(changeEmailPanel, false);
+            notifyProfileUpdated();
             JOptionPane.showMessageDialog(mainPanel, "Email updated to " + email + ".", "Success", JOptionPane.INFORMATION_MESSAGE);
         });
 
@@ -332,14 +335,9 @@ public class MyProfile {
         JOptionPane.showMessageDialog(mainPanel, msg, "Validation Error", JOptionPane.ERROR_MESSAGE);
     }
 
-    private void returnToDashboard() {
-        JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(mainPanel);
-        if (frame == null) return;
-        frame.setTitle("Movie Ticket Booking System - Customer Dashboard");
-        frame.setContentPane(new CustomerDashboard(context).getMainPanel());
-        frame.setSize(WINDOW_WIDTH, WINDOW_HEIGHT);
-        frame.setLocationRelativeTo(null);
-        frame.revalidate();
-        frame.repaint();
+    private void notifyProfileUpdated() {
+        if (onProfileUpdated != null) {
+            onProfileUpdated.run();
+        }
     }
 }

@@ -16,15 +16,20 @@ public class MyBookings {
     private JPanel topPanel;// = new JPanel(new BorderLayout(10,0));
     private JScrollPane scrollPane;
     private JPanel listPanel;// = new JPanel();
-    private JButton backBtn;
     private JLabel titleLbl;
     private final CustomerContext context;
+    private final Runnable onBookingsChanged;
 
     private final RefundRequestService refundRequestService = new RefundRequestService(); //added by Jup
     private final PaymentFileStore paymentFileStore = new PaymentFileStore();
 
     public MyBookings(CustomerContext context) {
+        this(context, null);
+    }
+
+    public MyBookings(CustomerContext context, Runnable onBookingsChanged) {
         this.context = context;
+        this.onBookingsChanged = onBookingsChanged;
         Theme.applyTheme();
         buildUi();
         renderBookings();
@@ -46,19 +51,10 @@ public class MyBookings {
         scrollPane.setBorder(BorderFactory.createEmptyBorder());
         scrollPane.getVerticalScrollBar().setUnitIncrement(16);
 
-//        JButton backBtn = new JButton();
-        Theme.styleSecondaryButton(backBtn);
-        backBtn.setText(" ← Dashboard ");
-        backBtn.addActionListener(e -> navigate(new CustomerDashboard(context).getMainPanel(),
-                "Movie Ticket Booking System - Customer Dashboard", 900, 600));
-
-//        JLabel titleLbl = new JLabel("My Bookings");
         titleLbl.setText("My Bookings");
-        titleLbl.setFont(Theme.TITLE);//new Font("SansSerif", Font.BOLD, 18));
+        titleLbl.setFont(Theme.TITLE);
 
-//        JPanel topPanel = new JPanel(new BorderLayout(10, 0));
         topPanel.setBackground(Theme.BACKGROUND);
-        topPanel.add(backBtn, BorderLayout.WEST);
         topPanel.add(titleLbl, BorderLayout.CENTER);
 
         listPanel.setLayout(new BoxLayout(listPanel, BoxLayout.Y_AXIS));
@@ -381,6 +377,9 @@ public class MyBookings {
             ));
 
             renderBookings();
+            if (onBookingsChanged != null) {
+                onBookingsChanged.run();
+            }
         } catch (RuntimeException ex) {
             JOptionPane.showMessageDialog(
                     mainPanel,
@@ -476,18 +475,5 @@ public class MyBookings {
             }
         }
         return totalTickets;
-    }
-
-    private void navigate(JPanel panel, String title, int width, int height) {
-        JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(mainPanel);
-        if (frame == null) {
-            return;
-        }
-        frame.setTitle(title);
-        frame.setContentPane(panel);
-        frame.setSize(width, height);
-        frame.setLocationRelativeTo(null);
-        frame.revalidate();
-        frame.repaint();
     }
 }

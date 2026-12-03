@@ -17,12 +17,6 @@
             <properties/>
             <border type="none"/>
             <children>
-              <component id="a7414" class="javax.swing.JButton" binding="backBtn">
-                <constraints border-constraint="West"/>
-                <properties>
-                  <text value="Button"/>
-                </properties>
-              </component>
               <component id="4ece5" class="javax.swing.JTextField" binding="searchField">
                 <constraints border-constraint="Center"/>
                 <properties>
