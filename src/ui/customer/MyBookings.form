@@ -12,12 +12,6 @@
         <properties/>
         <border type="none"/>
         <children>
-          <component id="47f2a" class="javax.swing.JButton" binding="backBtn">
-            <constraints border-constraint="West"/>
-            <properties>
-              <text value="Button"/>
-            </properties>
-          </component>
           <component id="117ca" class="javax.swing.JLabel" binding="titleLbl">
             <constraints border-constraint="Center"/>
             <properties>

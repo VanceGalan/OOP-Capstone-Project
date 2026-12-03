@@ -1,13 +1,185 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <form xmlns="http://www.intellij.com/uidesigner/form/" version="1" bind-to-class="ui.customer.MovieDetail">
-  <grid id="27dc6" row-count="1" column-count="1" layout-manager="GridLayoutManager">
-    <margin top="0" left="0" bottom="0" right="0"/>
+  <grid id="md001" binding="mainPanel" layout-manager="BorderLayout" hgap="0" vgap="0">
     <constraints>
-      <xy x="20" y="20" width="500" height="400"/>
-      <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+      <xy x="20" y="20" width="900" height="600"/>
     </constraints>
-    <properties/>
+    <properties>
+      <preferredSize width="900" height="600"/>
+    </properties>
     <border type="none"/>
-    <children/>
+    <children>
+      <scrollpane id="md002" binding="pageScroll">
+        <constraints border-constraint="Center"/>
+        <properties>
+          <horizontalScrollBarPolicy value="31"/>
+        </properties>
+        <border type="none"/>
+        <children>
+          <grid id="md003" binding="scrollContentPanel" layout-manager="BorderLayout" hgap="0" vgap="14">
+            <constraints/>
+            <properties/>
+            <border type="none"/>
+            <children>
+              <grid id="md004" binding="headerRowPanel" layout-manager="BorderLayout" hgap="0" vgap="0">
+                <constraints border-constraint="North"/>
+                <properties/>
+                <border type="none"/>
+                <children>
+                  <component id="md005" class="javax.swing.JButton" binding="backBtn">
+                    <constraints border-constraint="West"/>
+                    <properties>
+                      <text value="← Back to Browse"/>
+                    </properties>
+                  </component>
+                </children>
+              </grid>
+              <grid id="md006" binding="cardsStackPanel" layout-manager="BorderLayout" hgap="0" vgap="12">
+                <constraints border-constraint="Center"/>
+                <properties/>
+                <border type="none"/>
+                <children>
+                  <grid id="md007" binding="heroCardPanel" layout-manager="BorderLayout" hgap="20" vgap="0">
+                    <constraints border-constraint="North"/>
+                    <properties/>
+                    <border type="none"/>
+                    <children>
+                      <grid id="md008" binding="posterHolderPanel" layout-manager="BorderLayout" hgap="0" vgap="0">
+                        <constraints border-constraint="West"/>
+                        <properties/>
+                        <border type="none"/>
+                        <children/>
+                      </grid>
+                      <grid id="md009" binding="movieInfoPanel" layout-manager="BorderLayout" hgap="0" vgap="12">
+                        <constraints border-constraint="Center"/>
+                        <properties/>
+                        <border type="none"/>
+                        <children>
+                          <grid id="md010" binding="movieHeaderPanel" layout-manager="BorderLayout" hgap="0" vgap="8">
+                            <constraints border-constraint="North"/>
+                            <properties/>
+                            <border type="none"/>
+                            <children>
+                              <component id="md011" class="javax.swing.JTextArea" binding="movieTitleArea">
+                                <constraints border-constraint="North"/>
+                                <properties>
+                                  <editable value="false"/>
+                                  <focusable value="false"/>
+                                  <lineWrap value="true"/>
+                                  <opaque value="false"/>
+                                  <wrapStyleWord value="true"/>
+                                </properties>
+                              </component>
+                              <grid id="md012" binding="metaRowPanel" layout-manager="FlowLayout" hgap="8" vgap="0" flow-align="0">
+                                <constraints border-constraint="Center"/>
+                                <properties/>
+                                <border type="none"/>
+                                <children/>
+                              </grid>
+                              <component id="md013" class="javax.swing.JSeparator" binding="heroDivider">
+                                <constraints border-constraint="South"/>
+                                <properties/>
+                              </component>
+                            </children>
+                          </grid>
+                          <grid id="md014" binding="synopsisSectionPanel" layout-manager="BorderLayout" hgap="0" vgap="6">
+                            <constraints border-constraint="Center"/>
+                            <properties/>
+                            <border type="none"/>
+                            <children>
+                              <component id="md015" class="javax.swing.JLabel" binding="synopsisHeadingLbl">
+                                <constraints border-constraint="North"/>
+                                <properties>
+                                  <text value="SYNOPSIS"/>
+                                </properties>
+                              </component>
+                              <component id="md016" class="javax.swing.JTextArea" binding="synopsisArea">
+                                <constraints border-constraint="Center"/>
+                                <properties>
+                                  <editable value="false"/>
+                                  <focusable value="false"/>
+                                  <lineWrap value="true"/>
+                                  <opaque value="false"/>
+                                  <wrapStyleWord value="true"/>
+                                </properties>
+                              </component>
+                            </children>
+                          </grid>
+                        </children>
+                      </grid>
+                    </children>
+                  </grid>
+                  <grid id="md017" binding="showtimesCardPanel" layout-manager="BorderLayout" hgap="0" vgap="12">
+                    <constraints border-constraint="Center"/>
+                    <properties/>
+                    <border type="none"/>
+                    <children>
+                      <grid id="md018" binding="showtimesHeaderPanel" layout-manager="BorderLayout" hgap="12" vgap="0">
+                        <constraints border-constraint="North"/>
+                        <properties/>
+                        <border type="none"/>
+                        <children>
+                          <component id="md019" class="javax.swing.JLabel" binding="showtimesTitleLbl">
+                            <constraints border-constraint="West"/>
+                            <properties>
+                              <text value="Showtimes"/>
+                            </properties>
+                          </component>
+                          <component id="md020" class="javax.swing.JLabel" binding="showtimesHintLbl">
+                            <constraints border-constraint="East"/>
+                            <properties>
+                              <text value="Select a time to pick seats"/>
+                            </properties>
+                          </component>
+                        </children>
+                      </grid>
+                      <grid id="md021" binding="showtimesBodyPanel" layout-manager="BorderLayout" hgap="0" vgap="12">
+                        <constraints border-constraint="Center"/>
+                        <properties/>
+                        <border type="none"/>
+                        <children>
+                          <grid id="md022" binding="dateSectionPanel" layout-manager="BorderLayout" hgap="0" vgap="12">
+                            <constraints border-constraint="North"/>
+                            <properties/>
+                            <border type="none"/>
+                            <children>
+                              <scrollpane id="md023" binding="dateStripScroll">
+                                <constraints border-constraint="Center"/>
+                                <properties>
+                                  <verticalScrollBarPolicy value="21"/>
+                                </properties>
+                                <border type="none"/>
+                                <children>
+                                  <grid id="md024" binding="dateStripPanel" layout-manager="FlowLayout" hgap="8" vgap="2" flow-align="0">
+                                    <constraints/>
+                                    <properties/>
+                                    <border type="none"/>
+                                    <children/>
+                                  </grid>
+                                </children>
+                              </scrollpane>
+                              <component id="md025" class="javax.swing.JSeparator" binding="showtimesDivider">
+                                <constraints border-constraint="South"/>
+                                <properties/>
+                              </component>
+                            </children>
+                          </grid>
+                          <grid id="md026" binding="hallsListPanel" layout-manager="BorderLayout" hgap="0" vgap="0">
+                            <constraints border-constraint="Center"/>
+                            <properties/>
+                            <border type="none"/>
+                            <children/>
+                          </grid>
+                        </children>
+                      </grid>
+                    </children>
+                  </grid>
+                </children>
+              </grid>
+            </children>
+          </grid>
+        </children>
+      </scrollpane>
+    </children>
   </grid>
 </form>
