@@ -255,31 +255,75 @@ public class PaymentFileStore {
     }
 
     public synchronized void markBookingAndPaymentRefunded(String bookingId) {
+        if (bookingId == null || bookingId.isBlank()) {
+            throw new IllegalArgumentException("Booking ID is required.");
+        }
+
         List<String> bookingLines = readLines(BOOKINGS_FILE);
         List<String> paymentLines = readLines(PAYMENTS_FILE);
 
         updateStatus(
                 bookingLines,
                 bookingId,
-                0,  // booking ID column
-                5,  // booking status column
+                0,
+                5,
                 "Confirmed",
                 "Refunded",
                 "Booking"
         );
 
-        updateStatus(
-                paymentLines,
-                bookingId,
-                1,  // booking ID column in payments file
-                4,  // payment status column
-                "Paid",
-                "Refunded",
-                "Payment"
-        );
+        refundPaymentRecord(paymentLines, bookingId);
 
         writeLines(BOOKINGS_FILE, bookingLines);
         writeLines(PAYMENTS_FILE, paymentLines);
+    }
+
+    private void refundPaymentRecord(List<String> paymentLines, String bookingId) {
+        for (int i = 0; i < paymentLines.size(); i++) {
+            String[] parts = paymentLines.get(i).split("\\|", -1);
+
+            if (parts.length < 5 || !bookingId.equals(parts[1])) {
+                continue;
+            }
+
+            if ("Refunded".equalsIgnoreCase(parts[4])) {
+                return;
+            }
+
+            double amount = parsePaymentAmount(parts[2], bookingId);
+            Payment payment = new Payment(
+                    parts[0],
+                    parts[1],
+                    amount,
+                    parts[3],
+                    parts[4]
+            );
+
+            if (!payment.refundPay()) {
+                throw new IllegalStateException(
+                        "Payment is not in the expected status: " + payment.getStatus()
+                );
+            }
+
+            parts[4] = payment.getStatus();
+            paymentLines.set(i, String.join("|", parts));
+            return;
+        }
+
+        throw new IllegalArgumentException(
+                "Payment record not found for booking " + bookingId
+        );
+    }
+
+    private double parsePaymentAmount(String rawAmount, String bookingId) {
+        try {
+            return Double.parseDouble(rawAmount.trim());
+        } catch (NumberFormatException ex) {
+            throw new IllegalStateException(
+                    "Invalid payment amount for booking " + bookingId,
+                    ex
+            );
+        }
     }
 
     private void updateStatus(

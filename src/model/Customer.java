@@ -11,5 +11,13 @@ public class Customer extends User {
         super(userId, firstName, lastName, email, passwordHash, birthdate, status);
     }
 
+    @Override
+    public String getRoleName() {
+        return "Customer";
+    }
 
+    @Override
+    public String getStorageRole() {
+        return "Customer";
+    }
 }

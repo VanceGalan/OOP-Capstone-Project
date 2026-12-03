@@ -1,5 +1,7 @@
 package service.payment;
 
+import exception.InvalidPaymentException;
+
 import java.time.YearMonth;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -98,18 +100,18 @@ public class CardPaymentStrategy implements PaymentStrategy {
     }
 
     @Override
-    public void validate() {
+    public void validate() throws InvalidPaymentException {
         Map<String, String> errors = validateFields();
         if (!errors.isEmpty()) {
-            throw new IllegalArgumentException(formatErrorSummary(errors));
+            throw new InvalidPaymentException(formatErrorSummary(errors));
         }
     }
 
     @Override
-    public boolean pay(double amount) {
+    public boolean pay(double amount) throws InvalidPaymentException {
         validate();
         if (amount <= 0) {
-            throw new IllegalArgumentException("Payment amount must be greater than zero.");
+            throw new InvalidPaymentException("Payment amount must be greater than zero.");
         }
         return true;
     }

@@ -96,4 +96,12 @@ public abstract class User {
         return Period.between(birthdate, LocalDate.now()).getYears();
     }
 
+    public abstract String getRoleName();
+
+    public abstract String getStorageRole();
+
+    public String getDashboardTitle() {
+        return "Callisto - " + getRoleName() + " Dashboard";
+    }
+
 }

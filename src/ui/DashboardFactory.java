@@ -60,15 +60,8 @@ public class DashboardFactory {
         throw new IllegalArgumentException("User role not found.");
     }
 
-    public static String getDashboardTitle(User user){
-        if (user instanceof Admin) {
-            return "Callisto - Admin Dashboard";
-        } else if (user instanceof EventOrganizer) {
-            return "Callisto - Organizer Dashboard";
-        } else if (user instanceof Customer) {
-            return "Callisto - Customer Dashboard";
-        }
-        return "Callisto";
+    public static String getDashboardTitle(User user) {
+        return user == null ? "Callisto" : user.getDashboardTitle();
     }
 
     private static void logoutToLogin(){

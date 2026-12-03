@@ -1,5 +1,6 @@
 package ui.payment;
 
+import exception.InvalidPaymentException;
 import model.User;
 import service.payment.CardPaymentStrategy;
 import service.payment.SavedCardStore;
@@ -196,13 +197,18 @@ public class CardPaymentDialog extends JDialog {
                 cardType, cardNumber, expMonth, expYear, cvv, firstName, lastName, city, phone
         );
 
-        Map<String, String> errors = strategy.validateFields();
         clearFieldOutlines();
-
-        if (!errors.isEmpty()) {
+        try {
+            strategy.validate();
+        } catch (InvalidPaymentException ex) {
+            Map<String, String> errors = strategy.validateFields();
             applyFieldOutlines(errors);
-            String summary = CardPaymentStrategy.formatErrorSummary(errors);
-            errorLabel.setText("<html>" + PaymentThemeHelper.escapeHtml(summary).replace("\n", "<br>") + "</html>");
+            String summary = ex.getMessage();
+            errorLabel.setText(
+                    "<html>"
+                            + PaymentThemeHelper.escapeHtml(summary).replace("\n", "<br>")
+                            + "</html>"
+            );
             errorLabel.setVisible(true);
             pack();
             return;

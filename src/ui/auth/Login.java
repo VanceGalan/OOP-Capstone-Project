@@ -1,5 +1,6 @@
 package ui.auth;
 
+import exception.InvalidCredentialsException;
 import util.Theme;
 import javax.swing.*;
 import java.awt.*;
@@ -77,7 +78,7 @@ public class Login {
                     frame.revalidate();
                     frame.repaint();
                 }
-            } catch (IllegalArgumentException ex) {
+            } catch (InvalidCredentialsException | IllegalArgumentException ex) {
                 errorLabel.setText(ex.getMessage());
             }
         });
