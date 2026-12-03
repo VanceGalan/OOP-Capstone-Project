@@ -62,20 +62,20 @@ public class DashboardFactory {
 
     public static String getDashboardTitle(User user){
         if (user instanceof Admin) {
-            return "Movie Ticket Booking System - Admin Dashboard";
+            return "Callisto - Admin Dashboard";
         } else if (user instanceof EventOrganizer) {
-            return "Movie Ticket Booking System - Organizer Dashboard";
+            return "Callisto - Organizer Dashboard";
         } else if (user instanceof Customer) {
-            return "Movie Ticket Booking System - Customer Dashboard";
+            return "Callisto - Customer Dashboard";
         }
-        return "Movie Ticket Booking System";
+        return "Callisto";
     }
 
     private static void logoutToLogin(){
         AuthService.logout();
         for (Frame frame : Frame.getFrames()){
             if (frame instanceof JFrame jf && frame.isDisplayable()){
-                jf.setTitle("Movie Ticket Booking System - Login");
+                jf.setTitle("Callisto - Login");
                 jf.setContentPane(new Login().getMainPanel());
                 jf.pack();
                 jf.setLocationRelativeTo(null);

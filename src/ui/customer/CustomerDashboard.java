@@ -264,13 +264,13 @@ public class CustomerDashboard {
         String windowTitle;
         if (tab == ActiveTab.BOOKINGS) {
             targetPanel = new MyBookings(context, this::refreshHeaderState).getMainPanel();
-            windowTitle = "Movie Ticket Booking System - My Bookings";
+            windowTitle = "Callisto - My Bookings";
         } else if (tab == ActiveTab.PROFILE) {
             targetPanel = new MyProfile(context, this::refreshHeaderState).getMainPanel();
-            windowTitle = "Movie Ticket Booking System - My Profile";
+            windowTitle = "Callisto - My Profile";
         } else {
             targetPanel = new BrowseMovies(context).getMainPanel();
-            windowTitle = "Movie Ticket Booking System - Browse Movies";
+            windowTitle = "Callisto - Browse Movies";
         }
 
         contentPanel.removeAll();

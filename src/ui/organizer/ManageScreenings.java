@@ -74,7 +74,7 @@ public class ManageScreenings {
     private void bindEvents() {
         backBtn.addActionListener(e -> OrganizerContext.navigateTo(
                 mainPanel,
-                "Movie Ticket Booking System - Organizer Dashboard",
+                "Callisto - Organizer Dashboard",
                 new OrganizerDashboard(context).getMainPanel()
         ));
 
@@ -90,7 +90,7 @@ public class ManageScreenings {
             }
             OrganizerContext.navigateTo(
                     mainPanel,
-                    "Movie Ticket Booking System - Add Screening",
+                    "Callisto - Add Screening",
                     new AddEditScreening(context, null, false).getMainPanel()
             );
         });
@@ -134,8 +134,8 @@ public class ManageScreenings {
     private void handlePrimaryAction(Screening screening) {
         boolean viewOnly = ScreeningService.STATUS_APPROVED.equalsIgnoreCase(screening.getStatus());
         String windowTitle = viewOnly
-                ? "Movie Ticket Booking System - View Screening"
-                : "Movie Ticket Booking System - Edit Screening";
+                ? "Callisto - View Screening"
+                : "Callisto - Edit Screening";
         OrganizerContext.navigateTo(
                 mainPanel,
                 windowTitle,

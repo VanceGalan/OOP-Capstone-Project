@@ -410,7 +410,7 @@ public class TicketScreen {
     public static void main(String[] args) {
         Theme.applyTheme();
         SwingUtilities.invokeLater(() -> {
-            JFrame frame = new JFrame("Movie Ticket Booking System - Ticket");
+            JFrame frame = new JFrame("Callisto - Ticket");
             frame.setContentPane(new TicketScreen().getMainPanel());
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             frame.pack();

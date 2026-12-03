@@ -88,7 +88,7 @@ public class Login {
             if (frame == null) {
                 return;
             }
-            frame.setTitle("Movie Ticket Booking System - Register");
+            frame.setTitle("Callisto - Register");
             frame.setContentPane(new Register().getMainPanel());
             frame.pack();
             frame.setLocationRelativeTo(null);

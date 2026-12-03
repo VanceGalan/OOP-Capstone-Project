@@ -122,7 +122,7 @@ public class AdminDashboard {
                 () -> showScreen(
                         frame,
                         mainPanel,
-                        "Movie Ticket Booking System - Admin Dashboard"
+                        "Callisto - Admin Dashboard"
                 ),
                 this::refreshSummary
         );
@@ -130,7 +130,7 @@ public class AdminDashboard {
         showScreen(
                 frame,
                 refundScreen.getMainPanel(),
-                "Movie Ticket Booking System - Refund"
+                "Callisto - Refund"
         );
     }
 
@@ -155,7 +155,7 @@ public class AdminDashboard {
                 () -> showScreen(
                         frame,
                         mainPanel,
-                        "Movie Ticket Booking System - Admin Dashboard"
+                        "Callisto - Admin Dashboard"
                 ),
                 this::refreshSummary
         );
@@ -163,7 +163,7 @@ public class AdminDashboard {
         showScreen(
                 frame,
                 approvalScreen.getMainPanel(),
-                "Movie Ticket Booking System - Approve Screening"
+                "Callisto - Approve Screening"
         );
     }
 
@@ -177,14 +177,14 @@ public class AdminDashboard {
                 () -> showScreen(
                         frame,
                         mainPanel,
-                        "Movie Ticket Booking System - Admin Dashboard"
+                        "Callisto - Admin Dashboard"
                 )
         );
 
         showScreen(
                 frame,
                 manageUsersScreen.getMainPanel(),
-                "Movie Ticket Booking System - Manage Users"
+                "Callisto - Manage Users"
         );
     }
 

@@ -66,7 +66,7 @@ public class OrganizerContext {
             onLogout.run();
             return;
         }
-        navigateTo(currentPanel, "Movie Ticket Booking System - Login", new Login().getMainPanel());
+        navigateTo(currentPanel, "Callisto - Login", new Login().getMainPanel());
     }
 
     public static void navigateTo(JPanel currentPanel, String frameTitle, JPanel nextPanel) {

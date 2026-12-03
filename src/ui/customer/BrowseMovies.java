@@ -498,7 +498,7 @@ public class BrowseMovies {
         CustomerUiHelper.navigateTo(
                 mainPanel,
                 new MovieDetail(context).getMainPanel(),
-                "Movie Ticket Booking System - Movie Detail",
+                "Callisto - Movie Detail",
                 900,
                 600
         );

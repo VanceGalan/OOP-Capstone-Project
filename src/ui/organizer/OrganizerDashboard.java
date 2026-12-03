@@ -85,13 +85,13 @@ public class OrganizerDashboard {
     private void bindEvents() {
         manageMoviesCardBtn.addActionListener(e -> OrganizerContext.navigateTo(
                 mainPanel,
-                "Movie Ticket Booking System - Manage Movies",
+                "Callisto - Manage Movies",
                 new ManageMovies(context).getMainPanel()
         ));
 
         manageScreeningsCardBtn.addActionListener(e -> OrganizerContext.navigateTo(
                 mainPanel,
-                "Movie Ticket Booking System - Manage Screenings",
+                "Callisto - Manage Screenings",
                 new ManageScreenings(context).getMainPanel()
         ));
 

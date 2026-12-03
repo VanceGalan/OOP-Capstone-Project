@@ -210,7 +210,7 @@ public class BookingSummary {
         backBtn.addActionListener(e -> CustomerUiHelper.navigateTo(
                 mainPanel,
                 new SeatSelection(context).getMainPanel(),
-                "Movie Ticket Booking System - Seat Selection",
+                "Callisto - Seat Selection",
                 720,
                 580
         ));
@@ -419,7 +419,7 @@ public class BookingSummary {
         Runnable onBackToSummary = () -> CustomerUiHelper.showFixedScreen(
                 frame,
                 new BookingSummary(context, seatService).getMainPanel(),
-                "Movie Ticket Booking System - Booking Summary",
+                "Callisto - Booking Summary",
                 WINDOW_WIDTH,
                 WINDOW_HEIGHT
         );
@@ -438,7 +438,7 @@ public class BookingSummary {
         CustomerUiHelper.showPackedScreen(
                 frame,
                 paymentScreen.getMainPanel(),
-                "Movie Ticket Booking System - Payment"
+                "Callisto - Payment"
         );
     }
 
@@ -466,7 +466,7 @@ public class BookingSummary {
         Runnable onBackToDashboard = () -> CustomerUiHelper.showFixedScreen(
                 frame,
                 new CustomerDashboard(context).getMainPanel(),
-                "Movie Ticket Booking System - Customer Dashboard",
+                "Callisto - Customer Dashboard",
                 900,
                 600
         );
@@ -476,7 +476,7 @@ public class BookingSummary {
         CustomerUiHelper.showPackedScreen(
                 frame,
                 ticketScreen.getMainPanel(),
-                "Movie Ticket Booking System - Ticket"
+                "Callisto - Ticket"
         );
     }
 

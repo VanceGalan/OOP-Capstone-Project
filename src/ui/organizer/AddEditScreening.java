@@ -290,7 +290,7 @@ public class AddEditScreening {
     private void navigateBack() {
         OrganizerContext.navigateTo(
                 mainPanel,
-                "Movie Ticket Booking System - Manage Screenings",
+                "Callisto - Manage Screenings",
                 new ManageScreenings(context).getMainPanel()
         );
     }
