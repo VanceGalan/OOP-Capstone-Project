@@ -1,5 +1,8 @@
 package service;
 
+import exception.DuplicateEmailException;
+import exception.InvalidCredentialsException;
+import exception.WeakPasswordException;
 import model.Admin;
 import model.Customer;
 import model.EventOrganizer;
@@ -15,25 +18,70 @@ import java.security.NoSuchAlgorithmException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class AuthService {
     private static final Path USERS_FILE = Paths.get("data", "users.txt");
     private static User currentUser = null;
     public static final int MIN_PASSWORD_LENGTH = 8;
 
-    /**
-     * Registers a new Customer account and saves it to data/users.txt.
-     * Throws IllegalArgumentException if the email is already taken.
-     */
-    public static Customer register(String firstName, String lastName, String email, String plainPassword, LocalDate birthdate) {
-        List<User> users = loadUsers();
-        String cleanEmail = email.trim();
+    public static void validatePassword(String password) throws WeakPasswordException {
+        if (password == null || password.length() < MIN_PASSWORD_LENGTH) {
+            throw new WeakPasswordException(
+                    "Password must be at least " + MIN_PASSWORD_LENGTH
+                            + " characters and include 1 special character."
+            );
+        }
+        if (!containsSpecialCharacter(password)) {
+            throw new WeakPasswordException(
+                    "Password must include at least 1 special character."
+            );
+        }
+    }
 
-        for (User u : users) {
-            if (u.getEmail() != null && u.getEmail().equalsIgnoreCase(cleanEmail)) {
-                throw new IllegalArgumentException("An account with this email already exists.");
+    private static boolean containsSpecialCharacter(String value) {
+        for (int i = 0; i < value.length(); i++) {
+            char ch = value.charAt(i);
+            if (!Character.isLetterOrDigit(ch) && !Character.isWhitespace(ch)) {
+                return true;
             }
         }
+        return false;
+    }
+
+    public static void ensureEmailAvailable(
+            List<User> users,
+            String email,
+            String excludeUserId
+    ) throws DuplicateEmailException {
+        if (users == null || email == null) {
+            return;
+        }
+        String cleanEmail = email.trim();
+        for (User user : users) {
+            if (user == null || Objects.equals(user.getUserId(), excludeUserId)) {
+                continue;
+            }
+            if (user.getEmail() != null
+                    && user.getEmail().trim().equalsIgnoreCase(cleanEmail)) {
+                throw new DuplicateEmailException(
+                        "An account with this email already exists."
+                );
+            }
+        }
+    }
+
+    public static Customer register(
+            String firstName,
+            String lastName,
+            String email,
+            String plainPassword,
+            LocalDate birthdate
+    ) throws DuplicateEmailException, WeakPasswordException {
+        validatePassword(plainPassword);
+        List<User> users = loadUsers();
+        String cleanEmail = email.trim();
+        ensureEmailAvailable(users, cleanEmail, null);
 
         String userId = generateNextUserId(users);
         String passwordHash = hashPassword(plainPassword);
@@ -52,12 +100,15 @@ public class AuthService {
         return newCustomer;
     }
 
-    /**
-     * Validates email + password against data/users.txt.
-     * Only registered, Active accounts can log in.
-     * Throws IllegalArgumentException with a user-friendly message if login fails.
-     */
-    public static User login(String email, String plainPassword) {
+    public static User login(
+            String email,
+            String plainPassword
+    ) throws InvalidCredentialsException {
+        if (email == null || email.isBlank()
+                || plainPassword == null || plainPassword.isEmpty()) {
+            throw new InvalidCredentialsException("Invalid email or password.");
+        }
+
         List<User> users = loadUsers();
         String cleanEmail = email.trim();
         String enteredHash = hashPassword(plainPassword);
@@ -65,17 +116,19 @@ public class AuthService {
         for (User u : users) {
             if (u.getEmail() != null && u.getEmail().equalsIgnoreCase(cleanEmail)) {
                 if (!enteredHash.equals(u.getPasswordHash())) {
-                    throw new IllegalArgumentException("Invalid email or password.");
+                    throw new InvalidCredentialsException("Invalid email or password.");
                 }
                 if (!"Active".equalsIgnoreCase(u.getStatus())) {
-                    throw new IllegalArgumentException("This account is deactivated. Contact an admin.");
+                    throw new InvalidCredentialsException(
+                            "This account is deactivated. Contact an admin."
+                    );
                 }
                 currentUser = u;
                 return u;
             }
         }
 
-        throw new IllegalArgumentException("Invalid email or password.");
+        throw new InvalidCredentialsException("Invalid email or password.");
     }
 
     public static User getCurrentUser() {
@@ -143,7 +196,7 @@ public class AuthService {
             }
             List<String> lines = new ArrayList<>();
             for (User u : users) {
-                String role = u.getClass().getSimpleName(); // Customer, EventOrganizer, or Admin
+                String role = u.getStorageRole();
                 String birthStr = u.getBirthdate() == null ? "null" : u.getBirthdate().toString();
                 lines.add(String.join("|",
                         safe(u.getUserId()),

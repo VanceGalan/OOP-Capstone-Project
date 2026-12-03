@@ -1,5 +1,6 @@
 package ui.payment;
 
+import exception.InvalidPaymentException;
 import service.payment.QrPaymentStrategy;
 import util.Theme;
 
@@ -132,8 +133,19 @@ public class QrPaymentDialog extends JDialog {
             statusLabel.setForeground(Theme.SUCCESS);
 
             closeTimer = new Timer(550, ev -> {
-                confirmedStrategy = new QrPaymentStrategy(referenceCode, true);
-                dispose();
+                QrPaymentStrategy strategy = new QrPaymentStrategy(referenceCode, true);
+                try {
+                    strategy.validate();
+                    confirmedStrategy = strategy;
+                    dispose();
+                } catch (InvalidPaymentException ex) {
+                    verifying = false;
+                    backBtn.setEnabled(true);
+                    verifyingProgressBar.setVisible(false);
+                    statusLabel.setText(ex.getMessage());
+                    statusLabel.setForeground(Theme.DANGER);
+                    pack();
+                }
             });
             closeTimer.setRepeats(false);
             closeTimer.start();

@@ -1,6 +1,5 @@
 package ui.admin;
 
-import model.EventOrganizer;
 import model.User;
 import service.AuthService;
 import util.Theme;
@@ -156,7 +155,7 @@ public class ManageUsers {
 
         JPanel badgesAndEdit = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         badgesAndEdit.setOpaque(false);
-        badgesAndEdit.add(createBadge(getRoleName(user), Theme.PRIMARY));
+        badgesAndEdit.add(createBadge(user.getRoleName(), Theme.PRIMARY));
         badgesAndEdit.add(createBadge(user.getStatus(), statusColor(user.getStatus())));
 
         JButton editButton = new JButton("Edit");
@@ -213,13 +212,6 @@ public class ManageUsers {
         }
     }
 
-    private String getRoleName(User user) {
-        if (user instanceof EventOrganizer) {
-            return "Organizer";
-        }
-        return user.getClass().getSimpleName();
-    }
-
     private Color statusColor(String status) {
         return "Active".equalsIgnoreCase(status)
                 ? Theme.SUCCESS
@@ -227,13 +219,11 @@ public class ManageUsers {
     }
 
     private Color getAvatarColor(User user) {
-        if (user instanceof EventOrganizer) {
-            return Theme.WARNING;
-        }
-        if ("Admin".equals(user.getClass().getSimpleName())) {
-            return Theme.SUCCESS;
-        }
-        return Theme.PRIMARY;
+        return switch (user.getRoleName()) {
+            case "Organizer" -> Theme.WARNING;
+            case "Admin" -> Theme.SUCCESS;
+            default -> Theme.PRIMARY;
+        };
     }
 
     private String getInitials(User user) {

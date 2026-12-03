@@ -11,4 +11,13 @@ public class EventOrganizer extends User {
         super(userId, firstName, lastName, email, passwordHash, birthdate, status);
     }
 
+    @Override
+    public String getRoleName() {
+        return "Organizer";
+    }
+
+    @Override
+    public String getStorageRole() {
+        return "EventOrganizer";
+    }
 }

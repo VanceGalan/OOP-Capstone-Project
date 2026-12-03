@@ -1,6 +1,8 @@
 package ui.customer;
 
 import com.formdev.flatlaf.FlatClientProperties;
+import exception.DuplicateEmailException;
+import exception.WeakPasswordException;
 import model.User;
 import service.AuthService;
 import ui.payment.PaymentThemeHelper;
@@ -23,7 +25,6 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 
 public class MyProfile {
     private static final int MIN_SIDE_MARGIN = 20;
@@ -215,7 +216,7 @@ public class MyProfile {
         PaymentThemeHelper.styleInput(lastNameField, "Enter last name");
         PaymentThemeHelper.styleInput(newEmailField, "you@example.com");
         PaymentThemeHelper.styleInput(oldPassField, "Enter current password");
-        PaymentThemeHelper.styleInput(newPassField, "At least 8 characters");
+        PaymentThemeHelper.styleInput(newPassField, "8+ chars & 1 special character");
         PaymentThemeHelper.styleInput(confirmPassField, "Re-enter new password");
 
         PaymentThemeHelper.styleInput(birthdateReadOnlyField, "");
@@ -458,12 +459,14 @@ public class MyProfile {
     private void loadUserData() {
         User user = currentUserRecord(AuthService.loadUsers());
         String userId;
+        String roleName;
         if (user != null) {
             savedFirstName = safeTrim(user.getFirstName());
             savedLastName = safeTrim(user.getLastName());
             savedEmail = safeTrim(user.getEmail());
             savedBirthdate = user.getBirthdate();
             userId = user.getUserId();
+            roleName = user.getRoleName();
         } else if (context != null) {
             String[] parts = safeTrim(context.getCustomerName()).split("\\s+", 2);
             savedFirstName = parts.length > 0 ? parts[0] : "";
@@ -471,6 +474,7 @@ public class MyProfile {
             savedEmail = safeTrim(context.getEmail());
             savedBirthdate = context.getBirthdate();
             userId = context.getCustomerId();
+            roleName = context.getRole();
         } else {
             return;
         }
@@ -480,7 +484,7 @@ public class MyProfile {
         lastNameField.setText(savedLastName);
         newEmailField.setText(savedEmail);
         setDateCombos(savedBirthdate);
-        updateProfileHeader(fullName, savedEmail, userId, savedBirthdate);
+        updateProfileHeader(fullName, savedEmail, userId, roleName, savedBirthdate);
         refreshBirthdateSection(false);
 
         if (context != null) {
@@ -494,6 +498,7 @@ public class MyProfile {
             String fullName,
             String email,
             String userId,
+            String roleName,
             LocalDate birthdate
     ) {
         String displayName = fullName.isEmpty() ? "Customer" : fullName;
@@ -505,7 +510,7 @@ public class MyProfile {
 
         String safeId = safeTrim(userId);
         customerIdBadgeLbl.setText(safeId.isEmpty() ? "Customer" : "ID: " + safeId);
-        roleBadgeLbl.setText(context != null ? context.getRole() : "Customer");
+        roleBadgeLbl.setText(roleName == null || roleName.isBlank() ? "Customer" : roleName);
         birthSummaryLbl.setText(
                 birthdate == null
                         ? "Birthdate not set"
@@ -596,7 +601,13 @@ public class MyProfile {
             context.setBirthdate(finalBirthdate);
         }
 
-        updateProfileHeader(fullName, savedEmail, user.getUserId(), savedBirthdate);
+        updateProfileHeader(
+                fullName,
+                savedEmail,
+                user.getUserId(),
+                user.getRoleName(),
+                savedBirthdate
+        );
         setProfileEditing(false);
         notifyProfileUpdated();
         showDialog("Profile updated.", "Success", JOptionPane.INFORMATION_MESSAGE);
@@ -618,15 +629,10 @@ public class MyProfile {
             return;
         }
 
-        boolean emailInUse = users.stream().anyMatch(existing ->
-                existing != null
-                        && !Objects.equals(existing.getUserId(), user.getUserId())
-                        && existing.getEmail() != null
-                        && existing.getEmail().trim().equalsIgnoreCase(email)
-        );
-        if (emailInUse) {
-            showDialog("An account with this email already exists.", "Validation Error",
-                    JOptionPane.ERROR_MESSAGE);
+        try {
+            AuthService.ensureEmailAvailable(users, email, user.getUserId());
+        } catch (DuplicateEmailException ex) {
+            showDialog(ex.getMessage(), "Validation Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
@@ -643,6 +649,7 @@ public class MyProfile {
                 buildFullName(savedFirstName, savedLastName),
                 savedEmail,
                 user.getUserId(),
+                user.getRoleName(),
                 savedBirthdate
         );
         setEmailEditing(false);
@@ -660,14 +667,10 @@ public class MyProfile {
                     JOptionPane.ERROR_MESSAGE);
             return;
         }
-        if (newPassword.length() < AuthService.MIN_PASSWORD_LENGTH) {
-            showDialog(
-                    "New password must be at least "
-                            + AuthService.MIN_PASSWORD_LENGTH
-                            + " characters.",
-                    "Validation Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
+        try {
+            AuthService.validatePassword(newPassword);
+        } catch (WeakPasswordException ex) {
+            showDialog(ex.getMessage(), "Validation Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
         if (!newPassword.equals(confirmPassword)) {

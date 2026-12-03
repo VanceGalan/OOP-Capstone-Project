@@ -1,5 +1,7 @@
 package ui.admin;
 
+import exception.DuplicateEmailException;
+import exception.WeakPasswordException;
 import model.Admin;
 import model.Customer;
 import model.EventOrganizer;
@@ -74,7 +76,7 @@ public class EditUserDialog extends JDialog {
         roleCombo.addItem("Customer");
         roleCombo.addItem("Organizer");
         roleCombo.addItem("Admin");
-        roleCombo.setSelectedItem(getRoleName(originalUser));
+        roleCombo.setSelectedItem(originalUser.getRoleName());
 
         statusCombo.removeAllItems();
         statusCombo.addItem("Active");
@@ -82,6 +84,10 @@ public class EditUserDialog extends JDialog {
         statusCombo.setSelectedItem(originalUser.getStatus());
 
         tempPassField.setText("");
+        tempPassField.putClientProperty(
+                "JTextField.placeholderText",
+                "8+ characters & 1 special character"
+        );
 
         Theme.stylePrimaryButton(buttonOK);
         Theme.styleSecondaryButton(buttonCancel);
@@ -96,9 +102,9 @@ public class EditUserDialog extends JDialog {
         buttonCancel.addActionListener(e -> dispose());
 
         resetBtn.addActionListener(e -> {
-            char[] password = tempPassField.getPassword();
+            String password = new String(tempPassField.getPassword());
 
-            if (password.length == 0) {
+            if (password.isEmpty()) {
                 JOptionPane.showMessageDialog(
                         this,
                         "Enter a temporary password first.",
@@ -108,19 +114,17 @@ public class EditUserDialog extends JDialog {
                 return;
             }
 
-            if (password.length < AuthService.MIN_PASSWORD_LENGTH) {
+            try {
+                AuthService.validatePassword(password);
+            } catch (WeakPasswordException ex) {
                 JOptionPane.showMessageDialog(
                         this,
-                        "Temporary password must be at least "
-                                + AuthService.MIN_PASSWORD_LENGTH
-                                + " characters.",
-                        "Password Required",
+                        ex.getMessage(),
+                        "Weak Password",
                         JOptionPane.WARNING_MESSAGE
                 );
                 return;
             }
-
-
 
             resetPasswordRequested = true;
             JOptionPane.showMessageDialog(
@@ -151,13 +155,11 @@ public class EditUserDialog extends JDialog {
             return;
         }
 
-        for (User user : users) {
-            if (!user.getUserId().equals(originalUser.getUserId())
-                    && user.getEmail() != null
-                    && user.getEmail().equalsIgnoreCase(email)) {
-                showError("Another account already uses this email.");
-                return;
-            }
+        try {
+            AuthService.ensureEmailAvailable(users, email, originalUser.getUserId());
+        } catch (DuplicateEmailException ex) {
+            showError(ex.getMessage());
+            return;
         }
 
         LocalDate birthdate;
@@ -170,16 +172,18 @@ public class EditUserDialog extends JDialog {
 
         String passwordHash = originalUser.getPasswordHash();
         if (resetPasswordRequested) {
-            char[] password = tempPassField.getPassword();
-            if (password.length < AuthService.MIN_PASSWORD_LENGTH) {
-                showError(password.length == 0
-                        ? "Enter a temporary password."
-                        : "Temporary password must be at least "
-                        + AuthService.MIN_PASSWORD_LENGTH
-                        + " characters.");
+            String password = new String(tempPassField.getPassword());
+            if (password.isEmpty()) {
+                showError("Enter a temporary password.");
                 return;
             }
-            passwordHash = AuthService.hashPassword(new String(password));
+            try {
+                AuthService.validatePassword(password);
+            } catch (WeakPasswordException ex) {
+                showError(ex.getMessage());
+                return;
+            }
+            passwordHash = AuthService.hashPassword(password);
         }
 
         User currentUser = AuthService.getCurrentUser();
@@ -251,13 +255,6 @@ public class EditUserDialog extends JDialog {
                     DateTimeFormatter.ofPattern("M/d/yyyy")
             );
         }
-    }
-
-    private String getRoleName(User user) {
-        if (user instanceof EventOrganizer) {
-            return "Organizer";
-        }
-        return user.getClass().getSimpleName();
     }
 
     private void showError(String message) {

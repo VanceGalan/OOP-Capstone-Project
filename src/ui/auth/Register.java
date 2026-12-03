@@ -1,5 +1,7 @@
 package ui.auth;
 
+import exception.DuplicateEmailException;
+import exception.WeakPasswordException;
 import util.Theme;
 
 import javax.swing.*;
@@ -59,7 +61,7 @@ public class Register {
         styleInput(firstNameField, "First name");
         styleInput(lastNameField, "Last name");
         styleInput(emailField, "you@example.com");
-        styleInput(passwordField, "At least 8 characters");
+        styleInput(passwordField, "8+ characters & 1 special character");
         passwordField.putClientProperty("FlatLaf.style", "arc: 10; showRevealButton: true");
 
         for (JComboBox<?> combo : new JComboBox<?>[]{monthCombo, dayCombo, yearCombo}) {
@@ -172,25 +174,21 @@ public class Register {
             errorLabel.setText("Please enter a valid email address.");
             return;
         }
-        if (password.length() < AuthService.MIN_PASSWORD_LENGTH) {
-            errorLabel.setText(
-                    "Password must be at least "
-                            + AuthService.MIN_PASSWORD_LENGTH
-                            + " characters."
-            );
-            return;
-        }
-        if (!termsCheckBox.isSelected()) {
-            errorLabel.setText("Please agree to the Terms & Conditions.");
-            return;
-        }
-
         try {
+            AuthService.validatePassword(password);
+            if (!termsCheckBox.isSelected()) {
+                errorLabel.setText("Please agree to the Terms & Conditions.");
+                return;
+            }
             AuthService.register(firstName, lastName, email, password, birthdate);
             errorLabel.setText(" ");
-            JOptionPane.showMessageDialog(mainPanel,"Account created for " + firstName + " " + lastName + "!\nYou can now log in.");
+            JOptionPane.showMessageDialog(
+                    mainPanel,
+                    "Account created for " + firstName + " " + lastName
+                            + "!\nYou can now log in."
+            );
             navigateToLogin();
-        } catch (IllegalArgumentException e) {
+        } catch (WeakPasswordException | DuplicateEmailException e) {
             errorLabel.setText(e.getMessage());
         }
 

@@ -82,6 +82,7 @@ Use the following default accounts to explore the application.
 OOP-Capstone-Project/
 ├── src/
 │   ├── Main.java
+│   ├── exception/             # Custom checked exceptions for auth, seats, and payments
 │   ├── model/                 # Users, movies, screenings, seats, bookings, payments, tickets
 │   ├── service/
 │   │   └── payment/           # Checkout, payment strategies, and payment file storage
@@ -117,33 +118,36 @@ OOP-Capstone-Project/
 
 ### Abstraction
 
-- [User.java](src/model/User.java) is an abstract base class for shared account state and behavior.
-- [PaymentStrategy.java](src/service/payment/PaymentStrategy.java) defines the common `getMethodName()`, `validate()`, and `pay(double)` contract used by checkout. [Payable.java](src/model/Payable.java) also defines a payment contract implemented by `Payment`.
+- [User.java](src/model/User.java) is an abstract base class for shared account state and behavior, declaring abstract `getRoleName()` and `getStorageRole()` methods alongside the concrete `getDashboardTitle()` helper.
+- [PaymentStrategy.java](src/service/payment/PaymentStrategy.java) defines the common `getMethodName()`, `validate()`, and `pay(double)` contract used by checkout. [Payable.java](src/model/Payable.java) defines the `processPay()` and `refundPay()` payment contract implemented by `Payment`.
 
 ### Encapsulation
 
 - Model state is held in private fields in classes such as `User`, `Movie`, `Screening`, `Seat`, `Booking`, and `Payment`, and exposed through methods.
-- Business rules and persistence are handled in services such as [MovieService.java](src/service/MovieService.java), [ScreeningService.java](src/service/ScreeningService.java), [SeatService.java](src/service/SeatService.java), and [CheckoutFacade.java](src/service/payment/CheckoutFacade.java), instead of being spread across the screen classes.
+- Business rules, validation, and persistence are centralized in services such as [AuthService.java](src/service/AuthService.java), [MovieService.java](src/service/MovieService.java), [ScreeningService.java](src/service/ScreeningService.java), [SeatService.java](src/service/SeatService.java), and [CheckoutFacade.java](src/service/payment/CheckoutFacade.java), instead of being duplicated across UI screens.
 
 ### Inheritance
 
-- `Customer`, `EventOrganizer`, and `Admin` extend `User` and reuse its account fields and methods. See [Customer.java](src/model/Customer.java), [EventOrganizer.java](src/model/EventOrganizer.java), and [Admin.java](src/model/Admin.java).
+- `Customer`, `EventOrganizer`, and `Admin` extend `User`, inheriting its shared fields and methods while overriding `getRoleName()` and `getStorageRole()`. See [Customer.java](src/model/Customer.java), [EventOrganizer.java](src/model/EventOrganizer.java), and [Admin.java](src/model/Admin.java).
+- The five custom checked exceptions under `src/exception/` extend `java.lang.Exception`.
 
 ### Polymorphism
 
 - `CardPaymentStrategy` and `QrPaymentStrategy` implement `PaymentStrategy`.
-- `CheckoutFacade.completeCheckout(CheckoutRequest, PaymentStrategy)` accepts the interface and calls methods such as `validate()`, `pay(amount)`, and `getMethodName()`. The selected strategy supplies the behavior at runtime.
-- `AuthService.loadUsers()` creates different `User` subclasses from the saved role, and `DashboardFactory.createDashboard(User)` routes the supplied user to a role-specific dashboard.
+- `CheckoutFacade.completeCheckout(CheckoutRequest, PaymentStrategy)` accepts the interface and invokes `pay(amount)` and `getMethodName()`, with the selected strategy supplying behavior at runtime.
+- `AuthService.loadUsers()` instantiates `Admin`, `EventOrganizer`, or `Customer` as `User` references. `AuthService.saveUsers()`, `DashboardFactory.getDashboardTitle(User)`, `ManageUsers`, `EditUserDialog`, and `MyProfile` call `getStorageRole()`, `getRoleName()`, and `getDashboardTitle()` polymorphically instead of relying on `instanceof` or reflection hacks, while `DashboardFactory.createDashboard(User)` routes each role to its dashboard panel.
+- `PaymentFileStore.markBookingAndPaymentRefunded(String)` reconstructs saved `Payment` (`Payable`) objects and calls `refundPay()` before writing the updated status.
 
 ## Exception Handling
 
-There are no project-specific exception classes. The code creates, throws, catches, and sometimes wraps standard Java exceptions.
+The project defines five domain-specific checked exceptions under `src/exception/` (all extending `Exception`) alongside standard Java exceptions for general validation, parsing, and I/O:
 
-- `IllegalArgumentException` reports invalid input or unavailable records in `AuthService`, `MovieService`, `ScreeningService`, `CheckoutFacade`, and the card/QR payment strategies.
-- `IllegalStateException` reports invalid state transitions and checkout conflicts, including seat availability and refund review rules in `CheckoutFacade`, `RefundRequestService`, and `PaymentFileStore`.
-- File operations catch `IOException` and generally wrap it in `RuntimeException` in `AuthService`, `MovieFileStore`, `ScreeningFileStore`, `SeatService`, `PaymentFileStore`, `RefundRequestService`, and `Ticket.saveTicketToFile()`. `AddEditMovie.copyPosterToDataDirectory()` declares `IOException`; the save flow catches it and shows an error.
-- Parsing code catches `NumberFormatException` and `DateTimeParseException` to skip malformed rows or show validation feedback.
-- UI handlers catch service exceptions and display them. Examples include `Login` and `Register` catching `IllegalArgumentException`, `AddEditScreening` catching argument/state exceptions, and `PaymentScreen`, `Refund`, and `MyBookings` catching runtime failures.
+- [DuplicateEmailException.java](src/exception/DuplicateEmailException.java) — thrown by `AuthService.ensureEmailAvailable()` and `AuthService.register()` when an email is already in use; caught in `Register`, `MyProfile`, and `EditUserDialog`.
+- [InvalidCredentialsException.java](src/exception/InvalidCredentialsException.java) — thrown by `AuthService.login()` for invalid credentials or deactivated accounts; caught in `Login`.
+- [WeakPasswordException.java](src/exception/WeakPasswordException.java) — thrown by `AuthService.validatePassword()` (requiring at least 8 characters and 1 special character) and `AuthService.register()` on password creation/changes; caught in `Register`, `MyProfile`, and `EditUserDialog` (login does not enforce this so existing demo accounts continue working).
+- [SeatUnavailableException.java](src/exception/SeatUnavailableException.java) — thrown by `CheckoutFacade` when selected seats are duplicated, already reserved, or taken before checkout; caught in `PaymentScreen`.
+- [InvalidPaymentException.java](src/exception/InvalidPaymentException.java) — thrown by `PaymentStrategy` (`CardPaymentStrategy`, `QrPaymentStrategy`) and `CheckoutFacade` for invalid card/QR details, unverified QR, non-positive amounts, missing payment strategy, or failed payment processing; caught in `CardPaymentDialog`, `QrPaymentDialog`, and `PaymentScreen`.
+- Standard exceptions remain used where appropriate: `IllegalArgumentException` and `IllegalStateException` for catalog, screening, and refund rules; `IOException` wrapped or handled in file stores and `AddEditMovie.copyPosterToDataDirectory()`; and `NumberFormatException` / `DateTimeParseException` when parsing text inputs and data rows.
 
 ## File Handling
 
@@ -184,12 +188,12 @@ The customer flow connects movie browsing and details to seat selection, booking
 | Classes and objects | Implemented across model, service, and Swing UI types. |
 | Class diagram | [UML.md](UML.md) lists the named source types, fields, methods, inheritance, implementations, object-field associations, and ID-based relationships. |
 | Four OOP principles | Examples are identified above. |
-| Exception handling | Standard exceptions are thrown and caught; no custom exception types are defined. |
+| Exception handling | Five domain-specific checked exceptions in `src/exception/` plus standard Java exceptions are thrown by services and handled in UI `try/catch` blocks. |
 | File handling | Local text records and ticket/poster images are implemented. |
 | GUI | Swing screens cover the program flows; visual fit and neatness need a live UI review. |
 | Design patterns | Strategy, Facade, and role-based simple factory are present. |
 
-Two implementation limits to keep in mind: payment success is simulated locally without a payment provider, and `Payment.refundPay()` currently returns `false`; approved refunds are applied by changing the saved booking/payment statuses through `RefundRequestService` and `PaymentFileStore`.
+One implementation limit to keep in mind: payment processing is simulated locally without an external payment provider. Approved refunds reconstruct the saved `Payment` record and invoke `Payment.refundPay()` through `PaymentFileStore` and `RefundRequestService`.
 
 
 # UML Class Diagram

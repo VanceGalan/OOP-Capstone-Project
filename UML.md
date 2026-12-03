@@ -20,11 +20,23 @@ class User {
     -String status
     +getFullName() String
     +getAge() int
+    +getRoleName() String
+    +getStorageRole() String
+    +getDashboardTitle() String
 }
 
-class Admin
-class Customer
-class EventOrganizer
+class Admin {
+    +getRoleName() String
+    +getStorageRole() String
+}
+class Customer {
+    +getRoleName() String
+    +getStorageRole() String
+}
+class EventOrganizer {
+    +getRoleName() String
+    +getStorageRole() String
+}
 
 User <|-- Admin
 User <|-- Customer
@@ -124,10 +136,32 @@ RefundRequest "0..*" --> "1" Booking : bookingId
 RefundRequest "0..*" --> "1" Customer : customerId
 
 %% =========================
+%% EXCEPTION LAYER
+%% =========================
+
+class Exception {
+    <<Java>>
+}
+
+class DuplicateEmailException
+class InvalidCredentialsException
+class WeakPasswordException
+class SeatUnavailableException
+class InvalidPaymentException
+
+Exception <|-- DuplicateEmailException
+Exception <|-- InvalidCredentialsException
+Exception <|-- WeakPasswordException
+Exception <|-- SeatUnavailableException
+Exception <|-- InvalidPaymentException
+
+%% =========================
 %% SERVICE LAYER
 %% =========================
 
 class AuthService {
+    +validatePassword() void
+    +ensureEmailAvailable() void
     +register() Customer
     +login() User
     +logout() void
@@ -200,8 +234,12 @@ ScreeningService --> Screening
 SeatService --> Seat
 
 RefundRequestService --> PaymentFileStore
+PaymentFileStore ..> Payment : refunds
 
 AuthService ..> User
+AuthService ..> DuplicateEmailException : throws
+AuthService ..> InvalidCredentialsException : throws
+AuthService ..> WeakPasswordException : throws
 
 %% =========================
 %% PAYMENT SUBSYSTEM
@@ -260,6 +298,23 @@ CheckoutFacade --> SeatService
 CheckoutFacade --> MovieService
 CheckoutFacade --> ScreeningService
 CheckoutFacade ..> PaymentStrategy
+CheckoutFacade ..> SeatUnavailableException : throws
+CheckoutFacade ..> InvalidPaymentException : throws
+PaymentStrategy ..> InvalidPaymentException : throws
+
+class PaymentScreen
+class CardPaymentDialog
+class QrPaymentDialog
+
+PaymentScreen --> CheckoutFacade
+PaymentScreen ..> CardPaymentDialog : opens
+PaymentScreen ..> QrPaymentDialog : opens
+PaymentScreen ..> SeatUnavailableException : catches
+PaymentScreen ..> InvalidPaymentException : catches
+CardPaymentDialog ..> CardPaymentStrategy
+CardPaymentDialog ..> InvalidPaymentException : catches
+QrPaymentDialog ..> QrPaymentStrategy
+QrPaymentDialog ..> InvalidPaymentException : catches
 
 CheckoutRequest --> User
 CheckoutRequest --> Movie
@@ -306,8 +361,12 @@ BookingSummary --> SeatService
 
 BookingSummary ..> CheckoutFacade
 BookingSummary ..> CheckoutRequest
+BookingSummary ..> PaymentScreen : opens
 MyBookings --> PaymentFileStore
 MyBookings --> RefundRequestService
+MyProfile ..> AuthService
+MyProfile ..> DuplicateEmailException : catches
+MyProfile ..> WeakPasswordException : catches
 
 %% =========================
 %% ORGANIZER UI
@@ -357,6 +416,9 @@ ApproveScreening --> MovieService
 
 ManageUsers --> User
 EditUserDialog --> User
+EditUserDialog ..> AuthService
+EditUserDialog ..> DuplicateEmailException : catches
+EditUserDialog ..> WeakPasswordException : catches
 
 Refund --> RefundRequestService
 Refund --> PaymentFileStore
@@ -374,7 +436,10 @@ class DashboardFactory
 
 Main ..> Login : creates
 Login ..> AuthService
+Login ..> InvalidCredentialsException : catches
 Register ..> AuthService
+Register ..> DuplicateEmailException : catches
+Register ..> WeakPasswordException : catches
 
 DashboardFactory ..> AdminDashboard : creates
 DashboardFactory ..> CustomerDashboard : creates

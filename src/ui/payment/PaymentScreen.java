@@ -1,5 +1,7 @@
 package ui.payment;
 
+import exception.InvalidPaymentException;
+import exception.SeatUnavailableException;
 import model.Customer;
 import model.Movie;
 import model.Screening;
@@ -389,6 +391,8 @@ public class PaymentScreen {
             } else {
                 openTicketScreen(result);
             }
+        } catch (SeatUnavailableException | InvalidPaymentException ex) {
+            errorLabel.setText(ex.getMessage());
         } catch (RuntimeException ex) {
             errorLabel.setText(ex.getMessage());
         }

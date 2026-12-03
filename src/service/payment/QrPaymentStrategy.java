@@ -1,5 +1,7 @@
 package service.payment;
 
+import exception.InvalidPaymentException;
+
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.concurrent.ThreadLocalRandom;
@@ -25,20 +27,20 @@ public class QrPaymentStrategy implements PaymentStrategy {
     }
 
     @Override
-    public void validate() {
+    public void validate() throws InvalidPaymentException {
         if (referenceCode.isEmpty()) {
-            throw new IllegalArgumentException("Missing QR payment reference code.");
+            throw new InvalidPaymentException("Missing QR payment reference code.");
         }
         if (!verified) {
-            throw new IllegalArgumentException("QR payment has not been verified yet.");
+            throw new InvalidPaymentException("QR payment has not been verified yet.");
         }
     }
 
     @Override
-    public boolean pay(double amount) {
+    public boolean pay(double amount) throws InvalidPaymentException {
         validate();
         if (amount <= 0) {
-            throw new IllegalArgumentException("Payment amount must be greater than zero.");
+            throw new InvalidPaymentException("Payment amount must be greater than zero.");
         }
         return true;
     }

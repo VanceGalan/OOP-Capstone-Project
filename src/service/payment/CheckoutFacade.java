@@ -1,5 +1,7 @@
 package service.payment;
 
+import exception.InvalidPaymentException;
+import exception.SeatUnavailableException;
 import model.Booking;
 import model.Movie;
 import model.Payment;
@@ -43,14 +45,14 @@ public class CheckoutFacade {
     public CheckoutResult completeCheckout(
             CheckoutRequest request,
             PaymentStrategy strategy
-    ) {
+    ) throws SeatUnavailableException, InvalidPaymentException {
         validateRequest(request, strategy);
         validateCurrentCatalog(request);
         validateSeatsAvailable(request);
 
         double totalAmount = request.getTotalAmount();
         if (!strategy.pay(totalAmount)) {
-            throw new IllegalStateException("Payment could not be completed.");
+            throw new InvalidPaymentException("Payment could not be completed.");
         }
 
         return finalizeCheckout(request, strategy, totalAmount);
@@ -59,7 +61,7 @@ public class CheckoutFacade {
     private void validateRequest(
             CheckoutRequest request,
             PaymentStrategy strategy
-    ) {
+    ) throws InvalidPaymentException {
         if (request == null
                 || request.customer() == null
                 || request.movie() == null
@@ -72,13 +74,15 @@ public class CheckoutFacade {
             );
         }
         if (strategy == null) {
-            throw new IllegalArgumentException(
+            throw new InvalidPaymentException(
                     "Please select a payment method."
             );
         }
     }
 
-    private void validateSeatsAvailable(CheckoutRequest request) {
+    private void validateSeatsAvailable(
+            CheckoutRequest request
+    ) throws SeatUnavailableException {
         String screeningId = request.screening().getScreeningId();
         Set<String> seenLabels = new HashSet<>();
 
@@ -98,24 +102,23 @@ public class CheckoutFacade {
                 );
             }
             if (!seenLabels.add(label)) {
-                throw new IllegalArgumentException(
+                throw new SeatUnavailableException(
                         "Duplicate seat selected: " + label
                 );
             }
             if (seat.isReserved()) {
-                throw new IllegalArgumentException(
+                throw new SeatUnavailableException(
                         "Seat " + label + " is already reserved."
                 );
             }
         }
 
-        // Re-check saved seat data immediately before payment.
         List<String> takenSeats = seatService.findAlreadyReservedLabels(
                 screeningId,
                 request.selectedSeats()
         );
         if (!takenSeats.isEmpty()) {
-            throw new IllegalStateException(
+            throw new SeatUnavailableException(
                     "Seat(s) already reserved: "
                             + String.join(", ", takenSeats)
                             + ". Please choose different seats."
@@ -127,7 +130,7 @@ public class CheckoutFacade {
             CheckoutRequest request,
             PaymentStrategy strategy,
             double totalAmount
-    ) {
+    ) throws InvalidPaymentException {
         Date now = new Date();
         Booking booking = createConfirmedBooking(request, now);
         Payment payment = createProcessedPayment(
@@ -165,7 +168,7 @@ public class CheckoutFacade {
             Booking booking,
             PaymentStrategy strategy,
             double totalAmount
-    ) {
+    ) throws InvalidPaymentException {
         String paymentId = fileStore.nextPaymentId();
         Payment payment = new Payment(
                 paymentId,
@@ -174,7 +177,9 @@ public class CheckoutFacade {
                 strategy.getMethodName(),
                 "Pending"
         );
-        payment.processPay();
+        if (!payment.processPay()) {
+            throw new InvalidPaymentException("Payment could not be processed.");
+        }
         return payment;
     }
 
