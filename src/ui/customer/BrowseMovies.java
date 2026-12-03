@@ -4,7 +4,6 @@ import com.formdev.flatlaf.FlatClientProperties;
 import model.Movie;
 import ui.payment.PaymentThemeHelper;
 import util.MovieGenres;
-import util.PosterImageLoader;
 import util.Theme;
 
 import javax.swing.*;
@@ -17,7 +16,6 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
-import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
@@ -48,7 +46,7 @@ public class BrowseMovies {
     private final List<JToggleButton> genreChips = new ArrayList<>();
     private String activeGenre = MovieGenres.ALL_FILTER;
     private List<CustomerContext.MovieItem> filteredMovies = new ArrayList<>();
-    private ViewportContentPanel viewportContentPanel;
+    private CustomerUiHelper.ViewportContentPanel viewportContentPanel;
     private int lastColumns = -1;
     private int lastCardWidth = -1;
     private int lastLeftMargin = -1;
@@ -100,7 +98,7 @@ public class BrowseMovies {
 
         cardsGridPanel.setBackground(Theme.BACKGROUND);
 
-        viewportContentPanel = new ViewportContentPanel();
+        viewportContentPanel = new CustomerUiHelper.ViewportContentPanel();
         viewportContentPanel.setBackground(Theme.BACKGROUND);
         viewportContentPanel.add(cardsGridPanel, BorderLayout.NORTH);
 
@@ -377,7 +375,7 @@ public class BrowseMovies {
             }
         }
 
-        String accentHex = PaymentThemeHelper.toHex(selectFallbackColor(index));
+        String accentHex = PaymentThemeHelper.toHex(CustomerUiHelper.selectFallbackColor(index));
         String posterPath = safeString(movie.getPoster(), "");
 
         return new CustomerContext.MovieItem(
@@ -405,18 +403,13 @@ public class BrowseMovies {
         card.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         card.setToolTipText(movie.title() + " (" + movie.rating() + ") - " + movie.meta());
 
-        Icon posterIcon = PosterImageLoader.loadCoverIcon(
+        CustomerUiHelper.PosterView posterPanel = CustomerUiHelper.createPosterView(
                 movie.posterPath(),
+                movie.title(),
+                CustomerUiHelper.selectFallbackColor(index),
                 cardWidth,
                 posterHeight,
                 POSTER_RADIUS
-        );
-        PosterPanel posterPanel = new PosterPanel(
-                posterIcon,
-                movie.title(),
-                selectFallbackColor(index),
-                cardWidth,
-                posterHeight
         );
 
         JPanel infoPanel = new JPanel();
@@ -435,7 +428,9 @@ public class BrowseMovies {
         metaRow.setPreferredSize(new Dimension(cardWidth, 19));
         metaRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 19));
 
-        JLabel ratingLbl = createRatingBadge(movie.rating());
+        JLabel ratingLbl = CustomerUiHelper.createRatingBadge(
+                movie.rating(), RATING_BADGE_HEIGHT, 10f, 1, 5
+        );
         JLabel metaLbl = new JLabel(movie.meta());
         metaLbl.setFont(Theme.SMALL.deriveFont(10.5f));
         metaLbl.setForeground(Theme.MUTED);
@@ -455,23 +450,9 @@ public class BrowseMovies {
         return card;
     }
 
-    private JLabel createRatingBadge(String rating) {
-        JLabel badge = new JLabel();
-        Icon imageIcon = PosterImageLoader.loadRatingBadgeIcon(rating, RATING_BADGE_HEIGHT);
-        if (imageIcon != null) {
-            badge.setIcon(imageIcon);
-            badge.setOpaque(false);
-            return badge;
-        }
-        PaymentThemeHelper.styleRatingBadge(badge, rating);
-        badge.setFont(Theme.SMALL.deriveFont(Font.BOLD, 10f));
-        badge.setBorder(BorderFactory.createEmptyBorder(1, 5, 1, 5));
-        return badge;
-    }
-
     private void attachCardInteraction(
             JPanel card,
-            PosterPanel posterPanel,
+            CustomerUiHelper.PosterView posterPanel,
             JLabel titleLbl,
             CustomerContext.MovieItem movie
     ) {
@@ -514,7 +495,8 @@ public class BrowseMovies {
             return;
         }
         context.setSelectedMovie(movie);
-        navigate(
+        CustomerUiHelper.navigateTo(
+                mainPanel,
                 new MovieDetail(context).getMainPanel(),
                 "Movie Ticket Booking System - Movie Detail",
                 900,
@@ -595,16 +577,6 @@ public class BrowseMovies {
         return trimmed + ellipsis;
     }
 
-    private Color selectFallbackColor(int index) {
-        Color[] palette = {
-                Theme.PRIMARY,
-                PaymentThemeHelper.darken(Theme.SUCCESS, 0.72),
-                PaymentThemeHelper.darken(Theme.WARNING, 0.75),
-                PaymentThemeHelper.darken(Theme.TEXT, 0.90)
-        };
-        return palette[Math.abs(index) % palette.length];
-    }
-
     private Icon createSearchIcon() {
         int size = 16;
         BufferedImage img = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
@@ -622,19 +594,6 @@ public class BrowseMovies {
         return (value == null || value.isBlank()) ? fallback : value;
     }
 
-    private void navigate(JPanel panel, String title, int width, int height) {
-        JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(mainPanel);
-        if (frame == null) {
-            return;
-        }
-        frame.setTitle(title);
-        frame.setContentPane(panel);
-        frame.setSize(width, height);
-        frame.setLocationRelativeTo(null);
-        frame.revalidate();
-        frame.repaint();
-    }
-
     private record GridMetrics(
             int columns,
             int cardWidth,
@@ -642,139 +601,4 @@ public class BrowseMovies {
             int rightMargin,
             int filterSideMargin
     ) {}
-
-    private static final class ViewportContentPanel extends JPanel implements Scrollable {
-        private ViewportContentPanel() {
-            super(new BorderLayout());
-        }
-
-        @Override
-        public Dimension getPreferredScrollableViewportSize() {
-            return getPreferredSize();
-        }
-
-        @Override
-        public int getScrollableUnitIncrement(Rectangle visibleRect, int orientation, int direction) {
-            return 18;
-        }
-
-        @Override
-        public int getScrollableBlockIncrement(Rectangle visibleRect, int orientation, int direction) {
-            return Math.max(36, visibleRect.height - 36);
-        }
-
-        @Override
-        public boolean getScrollableTracksViewportWidth() {
-            return true;
-        }
-
-        @Override
-        public boolean getScrollableTracksViewportHeight() {
-            Container parent = getParent();
-            return parent != null && getPreferredSize().height < parent.getHeight();
-        }
-    }
-
-    private static final class PosterPanel extends JPanel {
-        private final Icon posterIcon;
-        private final String fallbackTitle;
-        private final Color fallbackColor;
-        private final int posterWidth;
-        private final int posterHeight;
-        private boolean hovered;
-
-        private PosterPanel(
-                Icon posterIcon,
-                String fallbackTitle,
-                Color fallbackColor,
-                int posterWidth,
-                int posterHeight
-        ) {
-            this.posterIcon = posterIcon;
-            this.fallbackTitle = fallbackTitle;
-            this.fallbackColor = fallbackColor;
-            this.posterWidth = posterWidth;
-            this.posterHeight = posterHeight;
-            setOpaque(false);
-            setPreferredSize(new Dimension(posterWidth, posterHeight));
-        }
-
-        private void setHovered(boolean hovered) {
-            if (this.hovered != hovered) {
-                this.hovered = hovered;
-                repaint();
-            }
-        }
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            super.paintComponent(g);
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(
-                    RenderingHints.KEY_ANTIALIASING,
-                    RenderingHints.VALUE_ANTIALIAS_ON
-            );
-            g2.setRenderingHint(
-                    RenderingHints.KEY_TEXT_ANTIALIASING,
-                    RenderingHints.VALUE_TEXT_ANTIALIAS_ON
-            );
-
-            int drawW = Math.min(posterWidth, getWidth());
-            int drawH = Math.min(posterHeight, getHeight());
-            int x = Math.max(0, (getWidth() - drawW) / 2);
-            int y = 0;
-
-            if (posterIcon != null) {
-                posterIcon.paintIcon(this, g2, x, y);
-            } else {
-                g2.setColor(fallbackColor);
-                g2.fill(new RoundRectangle2D.Double(
-                        x, y, drawW, drawH, POSTER_RADIUS, POSTER_RADIUS
-                ));
-                paintFallbackTitle(g2, x, y, drawW, drawH);
-            }
-
-            if (hovered) {
-                g2.setColor(Theme.PRIMARY);
-                g2.setStroke(new BasicStroke(2.0f));
-                g2.draw(new RoundRectangle2D.Double(
-                        x + 1.0,
-                        y + 1.0,
-                        drawW - 2.0,
-                        drawH - 2.0,
-                        POSTER_RADIUS,
-                        POSTER_RADIUS
-                ));
-            } else {
-                g2.setColor(PaymentThemeHelper.borderColor());
-                g2.setStroke(new BasicStroke(1.0f));
-                g2.draw(new RoundRectangle2D.Double(
-                        x + 0.5,
-                        y + 0.5,
-                        drawW - 1.0,
-                        drawH - 1.0,
-                        POSTER_RADIUS,
-                        POSTER_RADIUS
-                ));
-            }
-            g2.dispose();
-        }
-
-        private void paintFallbackTitle(Graphics2D g2, int x, int y, int width, int height) {
-            g2.setColor(Theme.CARD);
-            g2.setFont(Theme.BODY.deriveFont(Font.BOLD, 12f));
-            FontMetrics fm = g2.getFontMetrics();
-            String text = fallbackTitle == null ? "" : fallbackTitle.trim();
-            int maxW = Math.max(20, width - 16);
-            if (fm.stringWidth(text) > maxW) {
-                while (text.length() > 1 && fm.stringWidth(text + "...") > maxW) {
-                    text = text.substring(0, text.length() - 1).trim();
-                }
-                text = text + "...";
-            }
-            int tx = x + (width - fm.stringWidth(text)) / 2;
-            int ty = y + (height - fm.getHeight()) / 2 + fm.getAscent();
-            g2.drawString(text, tx, ty);
-        }
-    }
 }
