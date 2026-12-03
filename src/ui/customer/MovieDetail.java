@@ -54,8 +54,8 @@ public class MovieDetail {
 
         JButton backBtn = new JButton("← Back to Browse");
         Theme.styleSecondaryButton(backBtn);
-        backBtn.addActionListener(e -> navigate(new BrowseMovies(context).getMainPanel(),
-                "Movie Ticket Booking System - Browse Movies", 820, 560));
+        backBtn.addActionListener(e -> navigate(new CustomerDashboard(context).getMainPanel(),
+                "Movie Ticket Booking System - Browse Movies", 900, 600));
 
         // Top movie info header
         JPanel topPanel = new JPanel(new BorderLayout(14, 0));
